@@ -95,10 +95,13 @@ export default function ReportPriceScreen() {
     try {
       const photoResponse = await fetch(photoUri);
       const photoBlob = await photoResponse.blob();
+      // Local camera URIs can be exposed as text/plain by React Native.
+      // Give Storage an image Blob so the multipart upload carries image/jpeg.
+      const jpegBlob = new Blob([photoBlob], { type: 'image/jpeg' });
       const filePath = `pending/${Date.now()}-${product.id}.jpg`;
       const { data: uploadedPhoto, error: uploadError } = await supabase.storage
         .from('price-evidence')
-        .upload(filePath, photoBlob, { contentType: 'image/jpeg', upsert: false });
+        .upload(filePath, jpegBlob, { contentType: 'image/jpeg', upsert: false });
       if (uploadError) throw uploadError;
 
       const { error: insertError } = await supabase.from('price_reports').insert({
