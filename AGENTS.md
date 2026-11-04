@@ -1,6 +1,16 @@
-Ky është një aplikacion celular Expo/React Native. Jep përparësi zgjidhjeve të përshtatshme për telefonat, performancës dhe përputhshmërisë ndërmjet platformave.
 
-Pricely
+## Projekti aktiv: Pricely
+
+Pricely i ndihmon blerësit të krahasojnë çmimet e produkteve të përditshme sipas dyqanit dhe të gjejnë çmime më të ulëta pranë tyre. Faza e parë përfshin një katalog të vogël dhe dyqane lokale në Kosovë. Ndërfaqja është në shqip dhe çmimet shënohen në euro.
+
+Blerësit mund të kërkojnë sipas emrit të produktit, kategorisë ose barkodit; të krahasojnë çmimet sipas dyqanit, distancës dhe datës së raportimit; si dhe të ruajnë produkte ose lista blerjesh. Kontribuesit mund të skanojnë një produkt, të shënojnë çmimin në një dyqan, të fotografojnë etiketën në raft dhe të bashkëngjisin koordinatat GPS të vendndodhjes së tyre. Kërko leje për kamerën ose vendndodhjen vetëm kur përdoruesi nis një veçori që ka nevojë për të. Mos mblidh të dhëna të vendndodhjes në prapavijë.
+
+Kërkimi bazë i produkteve dhe krahasimi i çmimeve mbeten falas. Njoftimet opsionale për çmimet dhe listat e avancuara të blerjeve mund të shqyrtohen më vonë. Shqyrtimi administrativ dhe statistikat e çmimeve janë veçori për fazat e ardhshme.
+
+### Të dhënat dhe besueshmëria
+
+- Supabase është platforma e planifikuar për produktet, dyqanet, raportimet e çmimeve, llogaritë dhe fotografitë private si dëshmi.
+- Kodi publik i aplikacionit mund të përdorë vetëm çelësin `publishable` të Supabase. Mos vendos kurrë çelësa sekretë ose `service_role` në aplikacion apo në Git. Mbaje `.env` jashtë Git-it.
 - Raportimet e komunitetit fillojnë me statusin `pending` (në pritje); vetëm raportimet e shqyrtuara dhe të miratuara shfaqen si çmime publike.
 - Shëno qartë si të dhëna demonstrimi produktet, dyqanet, çmimet dhe kursimet shembull. Mos lë të kuptohet se janë oferta aktuale.
 
@@ -18,6 +28,7 @@ Skedarët origjinalë `EKIPI.md` dhe `HARTA.md` në këtë depo përshkruajnë n
 
 ## Komandat
 
+>>>>>>> a91cdd9 (docs: translate project instructions to Albanian)
 Përdor `bunx` në vend të `npx` nëse projekti përdor Bun (nëse ekziston skedari `bun.lock`).
 
 ```bash
