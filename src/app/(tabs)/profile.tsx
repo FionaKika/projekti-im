@@ -1,8 +1,10 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { palette, spacing } from '../../design/tokens';
+import { useSesioni } from '../../lib/sesioni';
+import { ButoniDil } from '../../components/ButoniDil';
 
 const options = [
-  ['◎', 'Llogaria ime', 'Hyr ose krijo llogari'],
+  ['◎', 'Llogaria ime', 'Llogaria jote aktive'],
   ['⌖', 'Vendndodhja', 'Mitrovicë, Kosovë'],
   ['♡', 'Produktet e ruajtura', 'Ndiq çmimet që të interesojnë'],
   ['◷', 'Aktiviteti im', 'Çmimet që ke raportuar'],
@@ -10,13 +12,17 @@ const options = [
 ];
 
 export default function ProfileScreen() {
+  const { perdoruesi } = useSesioni();
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content}>
       <Text style={styles.kicker}>PRICELY</Text>
-      <Text style={styles.title}>Profili</Text>
+      <View style={styles.titleRow}>
+        <Text style={styles.title}>Profili</Text>
+        <ButoniDil />
+      </View>
       <View style={styles.profileCard}>
-        <View style={styles.avatar}><Text style={styles.avatarText}>P</Text></View>
-        <View style={styles.profileCopy}><Text style={styles.profileName}>Mirë se erdhe!</Text><Text style={styles.profileHint}>Hyr për të ruajtur listat dhe kontributet.</Text></View>
+        <View style={styles.avatar}><Text style={styles.avatarText}>{perdoruesi?.email?.[0]?.toUpperCase() ?? 'P'}</Text></View>
+        <View style={styles.profileCopy}><Text style={styles.profileName}>Llogaria jote</Text><Text style={styles.profileHint}>{perdoruesi?.email ?? 'Përdorues i kyçur'}</Text></View>
       </View>
       <View style={styles.savingsCard}><Text style={styles.savingsKicker}>KURSIMI YT I MUAJIT</Text><Text style={styles.savings}>€0.00</Text><Text style={styles.savingsNote}>Krahaso çmimet për të nisur kursimin.</Text></View>
       <Text style={styles.sectionTitle}>Cilësimet</Text>
@@ -30,6 +36,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas }, content: { padding: spacing.page, paddingTop: 28, paddingBottom: 34 },
+  titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.6, fontWeight: '800' }, title: { color: palette.ink, fontSize: 29, fontWeight: '900', marginTop: 7, marginBottom: 18 },
   profileCard: { flexDirection: 'row', alignItems: 'center', padding: 16, backgroundColor: palette.white, borderRadius: 20, borderWidth: 1, borderColor: palette.line },
   avatar: { width: 49, height: 49, borderRadius: 17, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' }, avatarText: { color: palette.forest, fontSize: 19, fontWeight: '900' }, profileCopy: { marginLeft: 13, flex: 1 }, profileName: { color: palette.ink, fontWeight: '800', fontSize: 15 }, profileHint: { color: palette.muted, fontSize: 11, marginTop: 4 },
