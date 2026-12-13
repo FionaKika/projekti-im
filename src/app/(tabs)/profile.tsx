@@ -15,14 +15,14 @@ export default function ProfileScreen() {
       <Text style={styles.kicker}>PRICELY</Text>
       <View style={styles.titleRow}>
         <Text style={styles.title}>Profili</Text>
-        {perdoruesi ? <ButoniDil /> : <Link href="/hyrja" style={styles.loginButton}>Hyr / Regjistrohu</Link>}
+        <ButoniDil />
       </View>
 
       <View style={styles.profileCard}>
         <View style={styles.avatar}><Text style={styles.avatarText}>{perdoruesi?.email?.[0]?.toUpperCase() ?? 'P'}</Text></View>
         <View style={styles.profileCopy}>
-          <Text style={styles.profileName}>{perdoruesi ? 'Llogaria jote' : 'Përdor Pricely si vizitor'}</Text>
-          <Text style={styles.profileHint}>{perdoruesi?.email ?? 'Krahasimi i çmimeve është i hapur pa llogari.'}</Text>
+          <Text style={styles.profileName}>Llogaria jote</Text>
+          <Text style={styles.profileHint}>{perdoruesi?.email ?? 'Llogaria jote aktive'}</Text>
         </View>
       </View>
 
@@ -50,7 +50,6 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.6, fontWeight: '800' },
   title: { color: palette.ink, fontSize: 29, fontWeight: '900', marginTop: 7, marginBottom: 18 },
-  loginButton: { color: palette.white, backgroundColor: palette.forest, overflow: 'hidden', paddingHorizontal: 12, paddingVertical: 9, borderRadius: 11, fontWeight: '800', fontSize: 11 },
   profileCard: { flexDirection: 'row', alignItems: 'center', padding: 16, backgroundColor: palette.white, borderRadius: 20, borderWidth: 1, borderColor: palette.line },
   avatar: { width: 49, height: 49, borderRadius: 17, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' },
   avatarText: { color: palette.forest, fontSize: 19, fontWeight: '900' },

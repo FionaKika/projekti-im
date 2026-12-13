@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { router } from "expo-router";
 import { hyr, krijoLlogari } from "@/lib/sesioni";
 
 export default function Hyrja() {
@@ -24,17 +23,11 @@ export default function Hyrja() {
     try {
       if (cili === "hyr") {
         await hyr(email, fjalekalimi);
-        router.back();
-      } else {
-        const status = await krijoLlogari(email, fjalekalimi);
-        if (status === "hyri") {
-          router.back();
-        } else {
-          setMesazhi({
-            tekst: "Llogaria u krijua. Kontrollo email-in për konfirmim, pastaj hyr.",
-            gabim: false,
-          });
-        }
+      } else if ((await krijoLlogari(email, fjalekalimi)) === "konfirmo") {
+        setMesazhi({
+          tekst: "Llogaria u krijua. Kontrollo email-in për konfirmim, pastaj hyr.",
+          gabim: false,
+        });
       }
     } catch (e) {
       setMesazhi({ tekst: (e as Error).message, gabim: true });
