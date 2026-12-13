@@ -1,6 +1,7 @@
 {
   "expo": {
     "name": "Pricely",
+    "description": "Krahaso çmimet e produkteve të përditshme në dyqanet pranë teje.",
     "slug": "pricely",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -11,8 +12,10 @@
       "icon": "./assets/expo.icon"
     },
     "android": {
+      "package": "com.fionakika.pricely",
+      "versionCode": 1,
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#1B4732",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -42,7 +45,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#F6F7F2",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }

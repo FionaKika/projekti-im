@@ -29,7 +29,7 @@ export default function SearchScreen() {
       </ScrollView>
       <View style={styles.resultsHeader}><Text style={styles.resultsTitle}>{query ? 'Rezultatet' : 'Produkte të njohura'}</Text><Text style={styles.count}>{products.length} produkte</Text></View>
       {loading ? <Text style={styles.disclaimer}>Po ngarkohet katalogu nga Supabase…</Text> : error ? <Text style={styles.disclaimer}>{error}</Text> : products.length ? <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View> : <View style={styles.empty}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>Nuk u gjet produkt</Text><Text style={styles.emptyText}>Provo një emër ose kategori tjetër.</Text></View>}
-      <Text style={styles.disclaimer}>Produktet lexohen drejtpërdrejt nga Supabase.</Text>
+      <Text style={styles.disclaimer}>Çmimet publike shfaqen vetëm pasi të miratohen.</Text>
     </ScrollView>
   );
 }

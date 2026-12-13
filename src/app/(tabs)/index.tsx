@@ -32,22 +32,22 @@ export default function HomeScreen() {
 
       <View style={styles.hero}>
         <View style={styles.heroGlow} />
-        <Text style={styles.eyebrow}>BLERJE MË TË MENÇURA</Text>
-        <Text style={styles.heroTitle}>Çmimi i mirë{'\n'}është afër.</Text>
-        <Text style={styles.heroText}>Krahaso çmimet në dyqanet pranë teje.</Text>
+        <View style={styles.trustBadge}><View style={styles.trustDot} /><Text style={styles.eyebrow}>ÇMIME TË VERIFIKUARA NGA KOMUNITETI</Text></View>
+        <Text style={styles.heroTitle}>Krahaso para{'\n'}se të blesh.</Text>
+        <Text style={styles.heroText}>Gjej çmimin më të ulët për produktet e përditshme.</Text>
         <Link href="/(tabs)/scan" asChild>
           <Pressable style={styles.heroButton}>
             <Text style={styles.heroButtonText}>▦  Skano produktin</Text>
             <Text style={styles.heroArrow}>→</Text>
           </Pressable>
         </Link>
-        <Text style={styles.heroNote}>Skanim i shpejtë · Çmime nga komuniteti</Text>
+        <Text style={styles.heroNote}>Raportimet shfaqen pas verifikimit.</Text>
       </View>
 
       <View style={styles.sectionHeader}>
         <View>
-          <Text style={styles.sectionTitle}>Kursime afër teje</Text>
-          <Text style={styles.sectionSub}>Katalogu i lexuar nga Supabase</Text>
+          <Text style={styles.sectionTitle}>Produktet në katalog</Text>
+          <Text style={styles.sectionSub}>{products.length} produkte · vetëm çmime të miratuara</Text>
         </View>
         <Link href="/(tabs)/search" style={styles.seeAll}>Shiko të gjitha  →</Link>
       </View>
@@ -56,7 +56,7 @@ export default function HomeScreen() {
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalCards}>
           {products.slice(0, 4).map((product) => <ProductCard key={product.id} product={product} compact />)}
         </ScrollView>
-      ) : <Text style={styles.dataError}>Supabase nuk ka produkte ende.</Text>}
+      ) : <View style={styles.emptyCatalog}><View style={styles.emptyIcon}><Text style={styles.emptyIconText}>⌕</Text></View><View style={styles.tipCopy}><Text style={styles.tipTitle}>Katalogu po plotësohet</Text><Text style={styles.tipText}>Nuk shfaqim çmime shembull. Kërko një produkt ose ndihmo duke raportuar çmimin e parë.</Text></View></View>}
 
       <View style={styles.tipCard}>
         <View style={styles.tipIcon}><Text style={styles.tipIconText}>✦</Text></View>
@@ -66,7 +66,7 @@ export default function HomeScreen() {
         </View>
         <Link href="/(tabs)/scan" style={styles.tipArrow}>→</Link>
       </View>
-      <Text style={styles.disclaimer}>Produktet dhe çmimet e miratuara lexohen nga Supabase.</Text>
+      <Text style={styles.disclaimer}>Çmimet publikohen vetëm pas verifikimit.</Text>
     </ScrollView>
   );
 }
@@ -86,8 +86,10 @@ const styles = StyleSheet.create({
   searchScan: { color: palette.forest, fontSize: 20, fontWeight: '700' },
   hero: { overflow: 'hidden', position: 'relative', borderRadius: 26, backgroundColor: palette.forest, padding: 22, minHeight: 240, marginBottom: 26 },
   heroGlow: { position: 'absolute', right: -45, top: 30, width: 165, height: 165, borderRadius: 90, backgroundColor: '#315C43', opacity: 0.65 },
-  eyebrow: { color: palette.lime, fontSize: 10, letterSpacing: 1.7, fontWeight: '800', marginBottom: 12 },
-  heroTitle: { color: palette.white, fontSize: 31, lineHeight: 34, fontWeight: '800', letterSpacing: -0.7 },
+  trustBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF14', borderRadius: 20, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 15 },
+  trustDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.lime },
+  eyebrow: { color: palette.lime, fontSize: 9, letterSpacing: 1.1, fontWeight: '800' },
+  heroTitle: { color: palette.white, fontSize: 31, lineHeight: 35, fontWeight: '800', letterSpacing: -0.7 },
   heroText: { color: '#D0DDD3', fontSize: 13, marginTop: 9 },
   heroButton: { height: 43, marginTop: 17, backgroundColor: palette.lime, borderRadius: 14, paddingHorizontal: 13, alignItems: 'center', flexDirection: 'row', alignSelf: 'flex-start', gap: 14 },
   heroButtonText: { color: palette.ink, fontWeight: '800', fontSize: 13 },
@@ -100,6 +102,9 @@ const styles = StyleSheet.create({
   horizontalCards: { gap: 12, paddingBottom: 5 },
   loading: { marginVertical: 24 }, dataError: { color: palette.muted, fontSize: 12, lineHeight: 18, paddingVertical: 16 },
   tipCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EEF1E8', borderRadius: 18, marginTop: 19, padding: 15 },
+  emptyCatalog: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 18, padding: 15 },
+  emptyIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  emptyIconText: { color: palette.forest, fontSize: 24 },
   tipIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' },
   tipIconText: { color: palette.forest, fontSize: 19, fontWeight: '800' },
   tipCopy: { flex: 1 },

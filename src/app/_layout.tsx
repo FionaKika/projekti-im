@@ -19,7 +19,7 @@ export default function RootLayout() {
 }
 
 function Harta() {
-  const { perdoruesi, dukeLexuar } = useSesioni();
+  const { dukeLexuar } = useSesioni();
 
   if (!dukeLexuar) void SplashScreen.hideAsync();
 
@@ -28,14 +28,10 @@ function Harta() {
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: "#F6F7F2" }} edges={["top"]}>
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: "#F6F7F2" } }}>
-        <Stack.Protected guard={perdoruesi !== null}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="product/[id]" options={{ presentation: "card" }} />
-          <Stack.Screen name="report/[id]" options={{ presentation: "modal" }} />
-        </Stack.Protected>
-        <Stack.Protected guard={perdoruesi === null}>
-          <Stack.Screen name="hyrja" />
-        </Stack.Protected>
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="product/[id]" options={{ presentation: "card" }} />
+        <Stack.Screen name="report/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen name="hyrja" options={{ presentation: "modal" }} />
       </Stack>
     </SafeAreaView>
   );

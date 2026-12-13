@@ -4,7 +4,7 @@ type SavedProductsContextValue = { savedIds: string[]; toggleSaved: (id: string)
 const SavedProductsContext = createContext<SavedProductsContextValue | null>(null);
 
 export function SavedProductsProvider({ children }: PropsWithChildren) {
-  const [savedIds, setSavedIds] = useState<string[]>(['coffee', 'olive-oil']);
+  const [savedIds, setSavedIds] = useState<string[]>([]);
   const value = useMemo(() => ({
     savedIds,
     toggleSaved: (id: string) => setSavedIds((current) => current.includes(id) ? current.filter((savedId) => savedId !== id) : [...current, id]),

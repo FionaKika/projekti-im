@@ -17,11 +17,13 @@ import {
 import { useProducts } from '../../context/products';
 import { palette, spacing } from '../../design/tokens';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { useSesioni } from '../../lib/sesioni';
 
 export default function ReportPriceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { products, loading, error } = useProducts();
   const product = products.find((item) => item.id === id);
+  const { perdoruesi } = useSesioni();
 
   const cameraRef = useRef<CameraView>(null);
   const [cameraPermission, requestCameraPermission] = useCameraPermissions();
@@ -222,6 +224,20 @@ export default function ReportPriceScreen() {
     );
   }
 
+  if (!perdoruesi) {
+    return (
+      <View style={styles.signInPage}>
+        <Pressable onPress={() => router.back()}><Text style={styles.back}>‹  Kthehu te produkti</Text></Pressable>
+        <View style={styles.signInCard}>
+          <Text style={styles.signInIcon}>♡</Text>
+          <Text style={styles.signInTitle}>Ndihmo blerësit e tjerë</Text>
+          <Text style={styles.signInText}>Hyr ose krijo llogari për të dërguar çmimin me foto dhe vendndodhje. Mund t’i krahasosh çmimet pa llogari.</Text>
+          <Pressable onPress={() => router.push('/hyrja')} style={styles.submit}><Text style={styles.submitText}>Hyr ose krijo llogari  →</Text></Pressable>
+        </View>
+      </View>
+    );
+  }
+
   return (
     <ScrollView
       style={styles.page}
@@ -385,6 +401,11 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: palette.canvas,
   },
+  signInPage: { flex: 1, backgroundColor: palette.canvas, padding: spacing.page, paddingTop: 22 },
+  signInCard: { flex: 1, justifyContent: 'center', alignItems: 'center', padding: 25, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 23, marginBottom: 30 },
+  signInIcon: { color: palette.forest, fontSize: 42 },
+  signInTitle: { color: palette.ink, fontSize: 21, fontWeight: '900', textAlign: 'center', marginTop: 14 },
+  signInText: { color: palette.muted, fontSize: 13, lineHeight: 20, textAlign: 'center', marginTop: 8 },
   content: {
     padding: spacing.page,
     paddingTop: 22,

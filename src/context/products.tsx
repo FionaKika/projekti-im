@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { demoProducts, type Product, type StorePrice } from '../data/demo-products';
+import { productAppearance, type Product, type StorePrice } from '../data/products';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
 type ProductRow = Pick<Product, 'id' | 'barcode' | 'name' | 'brand' | 'category' | 'amount'>;
@@ -74,10 +74,9 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         pricesByProduct.set(report.product_id, prices);
       }
 
-      const appearanceById = new Map(demoProducts.map((product) => [product.id, product]));
       const rows = (productResult.data ?? []) as ProductRow[];
       setProducts(rows.map((row) => {
-        const appearance = appearanceById.get(row.id);
+        const appearance = productAppearance[row.id];
         return {
           ...row,
           emoji: appearance?.emoji ?? '🛍️',

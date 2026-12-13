@@ -1,20 +1,37 @@
 # Pricely
 
-Pricely helps shoppers compare everyday product prices by store and contribute recent, verifiable prices from their phones.
+Pricely është aplikacion në shqip për të krahasuar çmimet e produkteve të përditshme në dyqanet e Mitrovicës. Shfaqen vetëm raportimet e miratuara; aplikacioni nuk përfshin çmime apo oferta shembull.
 
-## Run the app
+## Zhvillimi
 
 ```bash
 npm install
 npx expo start
 ```
 
-Camera scanning and GPS use Expo Camera and Expo Location for SDK 57. Test these device features on a physical phone or a development build.
+Skanimi përdor Expo Camera, ndërsa GPS kërkohet vetëm kur kontribuesi raporton çmim. Projekti përdor Expo SDK 58.
 
-## Connect Supabase
+## Lidhja me Supabase
 
-1. Copy `.env.example` to `.env` and add the project URL and **publishable** key from Supabase.
-2. Run `supabase/setup.sql` in the Supabase SQL Editor.
-3. Restart Expo with `npx expo start --clear`.
+1. Kopjo `.env.example` në `.env` dhe vendos URL-në e projektit dhe çelësin **publishable**.
+2. Ekzekuto `supabase/setup.sql` në Supabase SQL Editor. Skripti krijon skemën, pa produkte ose çmime demonstrimi.
+3. Shto produkte të mbledhura realisht në tabelën `products`; raportimet nisin me statusin `pending` dhe shfaqen publikisht vetëm pas miratimit.
+4. Rinis Expo me `npx expo start --clear`.
 
-Never put a Supabase secret or `service_role` key in the mobile app. Public price submissions stay pending until an administrator approves them. The sample prices and shops in this prototype are not real offers.
+Mos vendos kurrë çelës sekret ose `service_role` në aplikacion. Mbaje `.env` jashtë Git-it.
+
+## Ndërtimi Android
+
+Profili `preview` krijon APK për instalim direkt në telefon:
+
+```bash
+npx eas-cli@latest build --platform android --profile preview
+```
+
+Profili `production` krijon AAB për Google Play:
+
+```bash
+npx eas-cli@latest build --platform android --profile production
+```
+
+Për cloud build vendosi `EXPO_PUBLIC_SUPABASE_URL` dhe `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` te variablat e projektit Expo.

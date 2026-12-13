@@ -1,8 +1,7 @@
 import { Link } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import type { Product } from '../data/demo-products';
-import { getLowestPrice } from '../data/demo-products';
+import { getLowestPrice, type Product } from '../data/products';
 import { palette } from '../design/tokens';
 
 export function ProductCard({ product, compact = false }: { product: Product; compact?: boolean }) {
