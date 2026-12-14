@@ -7,8 +7,19 @@ create table if not exists public.products (
   name text not null,
   brand text not null,
   category text not null,
-  amount text not null
+  amount text not null,
+  image_url text
 );
+
+alter table public.products add column if not exists image_url text;
+
+-- Ngarko fotot reale të paketimeve te ky bucket dhe ruaje URL-në publike te products.image_url.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('product-images', 'product-images', true, 5242880, array['image/jpeg', 'image/png', 'image/webp'])
+on conflict (id) do update set
+  public = true,
+  file_size_limit = 5242880,
+  allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
 -- Katalogu mbushet me produkte të mbledhura realisht; mos fut produkte/çmime shembull.
 

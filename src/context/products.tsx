@@ -1,9 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
-import { productAppearance, type Product, type StorePrice } from '../data/products';
+import type { Product, StorePrice } from '../data/products';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 
-type ProductRow = Pick<Product, 'id' | 'barcode' | 'name' | 'brand' | 'category' | 'amount'>;
+type ProductRow = Pick<Product, 'id' | 'barcode' | 'name' | 'brand' | 'category' | 'amount'> & {
+  image_url?: string | null;
+};
 type PriceReportRow = {
   product_id: string;
   store_name: string;
@@ -36,10 +38,10 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const [productResult, reportResult] = await Promise.all([
+      const [productResultWithImage, reportResult] = await Promise.all([
         supabase
           .from('products')
-          .select('id, barcode, name, brand, category, amount')
+          .select('id, barcode, name, brand, category, amount, image_url')
           .order('name'),
         supabase
           .from('price_reports')
@@ -49,11 +51,26 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       ]);
 
       if (!active) return;
-      if (productResult.error) {
-        setError(`Produktet nuk u ngarkuan: ${productResult.error.message}`);
+      let productRows: ProductRow[];
+      if (productResultWithImage.error && /image_url/i.test(productResultWithImage.error.message)) {
+        const fallbackResult = await supabase
+          .from('products')
+          .select('id, barcode, name, brand, category, amount')
+          .order('name');
+        if (fallbackResult.error) {
+          setError(`Produktet nuk u ngarkuan: ${fallbackResult.error.message}`);
+          setLoading(false);
+          return;
+        }
+        productRows = (fallbackResult.data ?? []) as ProductRow[];
+      } else if (productResultWithImage.error) {
+        setError(`Produktet nuk u ngarkuan: ${productResultWithImage.error.message}`);
         setLoading(false);
         return;
+      } else {
+        productRows = (productResultWithImage.data ?? []) as ProductRow[];
       }
+      if (!active) return;
       if (reportResult.error) {
         setError(`Çmimet nuk u ngarkuan: ${reportResult.error.message}`);
         setLoading(false);
@@ -74,13 +91,16 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
         pricesByProduct.set(report.product_id, prices);
       }
 
-      const rows = (productResult.data ?? []) as ProductRow[];
-      setProducts(rows.map((row) => {
-        const appearance = productAppearance[row.id];
+      setProducts(productRows.map((row) => {
+        const imageUrl = row.image_url?.trim();
         return {
-          ...row,
-          emoji: appearance?.emoji ?? '🛍️',
-          color: appearance?.color ?? '#E8EEE6',
+          id: row.id,
+          barcode: row.barcode,
+          name: row.name,
+          brand: row.brand,
+          category: row.category,
+          amount: row.amount,
+          imageUrl: imageUrl?.startsWith('https://') ? imageUrl : null,
           prices: pricesByProduct.get(row.id) ?? [],
         };
       }));

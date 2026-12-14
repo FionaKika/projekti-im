@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 
 import { useProducts } from '../../context/products';
+import { ProductPhoto } from '../../components/product-photo';
 import { palette, spacing } from '../../design/tokens';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 
@@ -239,7 +240,7 @@ export default function ReportPriceScreen() {
       </Text>
 
       <View style={styles.product}>
-        <Text style={styles.productEmoji}>{product.emoji}</Text>
+        <ProductPhoto imageUrl={product.imageUrl} label={`Fotoja e ${product.name}`} variant="small" />
         <View>
           <Text style={styles.productName}>{product.name}</Text>
           <Text style={styles.productBrand}>
@@ -425,9 +426,6 @@ const styles = StyleSheet.create({
     borderColor: palette.line,
     borderWidth: 1,
     marginBottom: 21,
-  },
-  productEmoji: {
-    fontSize: 33,
   },
   productName: {
     color: palette.ink,

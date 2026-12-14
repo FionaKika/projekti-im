@@ -3,6 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useSavedProducts } from '../../context/saved-products';
 import { useProducts } from '../../context/products';
+import { ProductPhoto } from '../../components/product-photo';
 import { getLowestPrice } from '../../data/products';
 import { palette, spacing } from '../../design/tokens';
 
@@ -28,7 +29,7 @@ export default function ProductDetailsScreen() {
         <Text style={styles.topTitle}>Krahasimi i çmimeve</Text>
         <Pressable onPress={() => toggleSaved(product.id)} style={styles.topButton} accessibilityLabel={isSaved(product.id) ? 'Hiqe nga të ruajturat' : 'Ruaje produktin'}><Text style={[styles.heart, isSaved(product.id) && styles.heartActive]}>{isSaved(product.id) ? '♥' : '♡'}</Text></Pressable>
       </View>
-      <View style={[styles.productImage, { backgroundColor: product.color }]}><Text style={styles.emoji}>{product.emoji}</Text><View style={styles.verifiedTag}><Text style={styles.verifiedText}>PRICELY</Text></View></View>
+      <ProductPhoto imageUrl={product.imageUrl} label={`Fotoja e ${product.name}`} variant="detail" />
       <Text style={styles.brand}>{product.brand.toUpperCase()} · {product.amount}</Text>
       <Text style={styles.title}>{product.name}</Text>
       <Text style={styles.category}>{product.category}  ·  Barkodi {product.barcode}</Text>
@@ -46,7 +47,7 @@ export default function ProductDetailsScreen() {
         <View style={styles.priceDetails}><Text style={[styles.shopPrice, index === 0 && styles.lowestPrice]}>€{price.price.toFixed(2)}</Text>{index === 0 && <Text style={styles.lowestLabel}>MË I LIRI</Text>}</View>
       </View>)}
 
-      <View style={styles.mapCard}><Text style={styles.mapLabel}>Raportim i verifikuar</Text><Text style={styles.mapHint}>{sortedPrices.length ? 'Krahaso çmimet e miratuara nga kontribuesit në komunitet.' : 'Çmimi yt mund të ndihmojë blerësin e radhës. Raportoje me dëshmi nga dyqani.'}</Text></View>
+      <View style={styles.mapCard}><Text style={styles.mapLabel}>{sortedPrices.length ? 'Raportime të miratuara' : 'Ndihmo komunitetin'}</Text><Text style={styles.mapHint}>{sortedPrices.length ? 'Krahaso çmimet e miratuara nga kontribuesit në komunitet.' : 'Raporto çmimin që sheh në dyqan. Ai do të shfaqet pas verifikimit.'}</Text></View>
 
       <Link href={{ pathname: '/report/[id]', params: { id: product.id } }} asChild><Pressable style={styles.reportButton}><Text style={styles.reportButtonText}>＋  Raporto një çmim</Text></Pressable></Link>
       <Text style={styles.footerNote}>Çmimet vijnë nga raportimet e miratuara në Supabase.</Text>
@@ -57,7 +58,6 @@ export default function ProductDetailsScreen() {
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas }, content: { padding: spacing.page, paddingBottom: 32 },
   topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 5, marginBottom: 13 }, topButton: { height: 38, width: 38, borderRadius: 13, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', borderColor: palette.line, borderWidth: 1 }, topButtonText: { color: palette.ink, fontSize: 29, lineHeight: 32 }, topTitle: { color: palette.ink, fontSize: 13, fontWeight: '800' }, heart: { color: palette.ink, fontSize: 22 }, heartActive: { color: '#D35F54' },
-  productImage: { height: 202, borderRadius: 24, alignItems: 'center', justifyContent: 'center', marginBottom: 17 }, emoji: { fontSize: 88 }, verifiedTag: { position: 'absolute', top: 12, right: 12, backgroundColor: '#FFFFFFD9', paddingHorizontal: 8, paddingVertical: 5, borderRadius: 8 }, verifiedText: { color: palette.forest, fontSize: 8, fontWeight: '900', letterSpacing: 0.8 },
   brand: { color: palette.leaf, fontSize: 10, fontWeight: '800', letterSpacing: 1.3 }, title: { color: palette.ink, fontSize: 25, fontWeight: '900', marginTop: 5 }, category: { color: palette.muted, fontSize: 11, marginTop: 5, marginBottom: 17 },
   bestDeal: { backgroundColor: palette.forest, borderRadius: 20, padding: 16, marginBottom: 22 }, bestBadge: { alignSelf: 'flex-start', borderRadius: 7, backgroundColor: palette.lime, paddingHorizontal: 8, paddingVertical: 5 }, bestBadgeText: { color: palette.forest, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 }, bestRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }, bestStore: { color: palette.white, fontWeight: '800', fontSize: 17 }, bestLocation: { color: '#C7D8CB', fontSize: 11, marginTop: 5 }, bestPrice: { color: palette.lime, fontSize: 26, fontWeight: '900' }, savingLine: { flexDirection: 'row', gap: 4, alignItems: 'center', marginTop: 12, borderTopColor: '#47725A', borderTopWidth: 1, paddingTop: 10 }, savingText: { color: '#C7D8CB', fontSize: 10 }, savingAmount: { color: palette.lime, fontSize: 11, fontWeight: '900' },
   noPrices: { padding: 16, borderRadius: 18, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, marginBottom: 20 }, noPricesTitle: { color: palette.ink, fontSize: 13, fontWeight: '800' }, noPricesText: { color: palette.muted, fontSize: 11, lineHeight: 17, marginTop: 5 },
