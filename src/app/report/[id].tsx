@@ -3,6 +3,7 @@ import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
@@ -234,7 +235,7 @@ export default function ReportPriceScreen() {
       </Pressable>
 
       <Text style={styles.kicker}>KONTRIBUO</Text>
-      <Text style={styles.title}>Raporto çmimin.</Text>
+      <Text style={styles.title}>Raporto një çmim</Text>
       <Text style={styles.subtitle}>
         Shto çmimin që pe në dyqan. Raportimet publikohen pasi të verifikohen.
       </Text>
@@ -307,7 +308,7 @@ export default function ReportPriceScreen() {
           onPress={() => void openCamera()}
           style={styles.photoButton}
         >
-          <Text style={styles.photoIcon}>▧</Text>
+          <View style={styles.photoIconCircle}><SymbolView name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} tintColor={palette.forest} size={20} /></View>
           <Text style={styles.photoTitle}>Fotografo dëshminë</Text>
           <Text style={styles.photoHint}>
             Fotoja përdoret për verifikimin e raportimit.
@@ -324,9 +325,9 @@ export default function ReportPriceScreen() {
         {gettingLocation ? (
           <ActivityIndicator color={palette.forest} />
         ) : (
-          <Text style={styles.locationIcon}>
-            {coordinates ? '✓' : '⌖'}
-          </Text>
+          <View style={styles.locationIcon}>
+            <SymbolView name={{ ios: coordinates ? 'checkmark' : 'location', android: coordinates ? 'check' : 'location_on', web: coordinates ? 'check' : 'location_on' }} tintColor={palette.forest} size={18} />
+          </View>
         )}
 
         <View style={styles.locationCopy}>
@@ -342,7 +343,7 @@ export default function ReportPriceScreen() {
           </Text>
         </View>
 
-        <Text style={styles.locationArrow}>›</Text>
+        <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={palette.muted} size={15} />
       </Pressable>
 
       {message && (
@@ -366,10 +367,10 @@ export default function ReportPriceScreen() {
         ]}
       >
         {submitting ? (
-          <ActivityIndicator color={palette.ink} />
+          <ActivityIndicator color={palette.white} />
         ) : (
           <Text style={styles.submitText}>
-            Dërgo për verifikim  →
+            Dërgo për verifikim
           </Text>
         )}
       </Pressable>
@@ -394,8 +395,8 @@ const styles = StyleSheet.create({
   back: {
     color: palette.forest,
     fontSize: 12,
-    fontWeight: '800',
-    marginBottom: 19,
+    fontWeight: '700',
+    marginBottom: 18,
   },
   kicker: {
     color: palette.leaf,
@@ -405,8 +406,8 @@ const styles = StyleSheet.create({
   },
   title: {
     color: palette.ink,
-    fontSize: 27,
-    fontWeight: '900',
+    fontSize: 26,
+    fontWeight: '800',
     marginTop: 6,
   },
   subtitle: {
@@ -421,8 +422,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 12,
     backgroundColor: palette.white,
-    padding: 13,
-    borderRadius: 16,
+    padding: 12,
+    borderRadius: 17,
     borderColor: palette.line,
     borderWidth: 1,
     marginBottom: 21,
@@ -438,20 +439,20 @@ const styles = StyleSheet.create({
     marginTop: 3,
   },
   label: {
-    color: palette.leaf,
-    fontSize: 9,
-    letterSpacing: 1.1,
-    fontWeight: '900',
+    color: palette.ink,
+    fontSize: 10,
+    letterSpacing: 0.3,
+    fontWeight: '700',
     marginBottom: 7,
     marginTop: 13,
   },
   inputWrap: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 52,
+    height: 54,
     paddingHorizontal: 14,
     backgroundColor: palette.white,
-    borderRadius: 14,
+    borderRadius: 15,
     borderColor: palette.line,
     borderWidth: 1,
   },
@@ -468,28 +469,32 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   textInput: {
-    height: 49,
+    height: 51,
     paddingHorizontal: 14,
     color: palette.ink,
     backgroundColor: palette.white,
-    borderRadius: 14,
+    borderRadius: 15,
     borderColor: palette.line,
     borderWidth: 1,
     fontSize: 13,
   },
   photoButton: {
     height: 128,
-    borderRadius: 16,
-    borderColor: '#CBD5C5',
+    borderRadius: 17,
+    borderColor: palette.line,
     borderWidth: 1,
-    borderStyle: 'dashed',
+    borderStyle: 'solid',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#FBFCF9',
+    backgroundColor: palette.white,
   },
-  photoIcon: {
-    color: palette.forest,
-    fontSize: 28,
+  photoIconCircle: {
+    width: 40,
+    height: 40,
+    borderRadius: 13,
+    backgroundColor: palette.soft,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   photoTitle: {
     color: palette.ink,
@@ -553,8 +558,8 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   locationButton: {
-    minHeight: 64,
-    borderRadius: 15,
+    minHeight: 68,
+    borderRadius: 16,
     backgroundColor: palette.white,
     borderColor: palette.line,
     borderWidth: 1,
@@ -563,9 +568,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
   },
   locationIcon: {
-    color: palette.forest,
-    fontSize: 22,
-    width: 32,
+    width: 38,
+    height: 38,
+    borderRadius: 12,
+    backgroundColor: palette.soft,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 10,
   },
   locationCopy: {
     flex: 1,
@@ -577,12 +586,8 @@ const styles = StyleSheet.create({
   },
   locationHint: {
     color: palette.muted,
-    fontSize: 9,
+    fontSize: 10,
     marginTop: 4,
-  },
-  locationArrow: {
-    color: palette.muted,
-    fontSize: 22,
   },
   message: {
     color: palette.forest,
@@ -600,18 +605,18 @@ const styles = StyleSheet.create({
   submit: {
     alignItems: 'center',
     justifyContent: 'center',
-    height: 50,
+    height: 51,
     borderRadius: 15,
-    backgroundColor: palette.lime,
+    backgroundColor: palette.forest,
     marginTop: 16,
   },
   submitDisabled: {
     opacity: 0.6,
   },
   submitText: {
-    color: palette.forest,
+    color: palette.white,
     fontSize: 13,
-    fontWeight: '900',
+    fontWeight: '800',
   },
   privacy: {
     color: palette.muted,

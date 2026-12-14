@@ -1,31 +1,64 @@
 import { Link } from 'expo-router';
-import { StyleSheet, Text, View, ScrollView } from 'react-native';
+import { SymbolView } from 'expo-symbols';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ProductCard } from '../../components/product-card';
-import { useSavedProducts } from '../../context/saved-products';
 import { useProducts } from '../../context/products';
+import { useSavedProducts } from '../../context/saved-products';
 import { palette, spacing } from '../../design/tokens';
 
 export default function SavedScreen() {
   const { savedIds } = useSavedProducts();
-  const { products: catalog, loading } = useProducts();
+  const { products: catalog, loading, error } = useProducts();
   const products = catalog.filter((product) => savedIds.includes(product.id));
+
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content}>
+    <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>LISTA IME</Text>
-      <Text style={styles.title}>Të ruajtura</Text>
-      <Text style={styles.subtitle}>Produktet që dëshiron t’i krahasosh përsëri.</Text>
-      {loading ? <Text style={styles.emptyText}>Po ngarkohet lista…</Text> : products.length ? <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View> : (
-        <View style={styles.empty}><Text style={styles.heart}>♡</Text><Text style={styles.emptyTitle}>Lista jote është bosh</Text><Text style={styles.emptyText}>Ruaj një produkt për të ndjekur çmimet e tij.</Text><Link href="/(tabs)/search" style={styles.button}>Gjej produkte  →</Link></View>
+      <View style={styles.headingRow}>
+        <View>
+          <Text style={styles.title}>Të ruajtura</Text>
+          <Text style={styles.subtitle}>Produktet që dëshiron t’i kontrollosh përsëri.</Text>
+        </View>
+        <View style={styles.countBadge}><Text style={styles.count}>{savedIds.length}</Text></View>
+      </View>
+
+      {loading ? <ActivityIndicator style={styles.loading} color={palette.forest} /> : error ? (
+        <View style={styles.empty}><Text style={styles.emptyTitle}>Lista nuk u ngarkua</Text><Text style={styles.emptyText}>{error}</Text></View>
+      ) : products.length ? (
+        <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View>
+      ) : (
+        <View style={styles.empty}>
+          <View style={styles.emptyIcon}><SymbolView name={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }} tintColor={palette.forest} size={25} /></View>
+          <Text style={styles.emptyTitle}>Nuk ke ruajtur produkte</Text>
+          <Text style={styles.emptyText}>Ruaj produktet që dëshiron t’i krahasosh më vonë.</Text>
+          <Link href="/(tabs)/search" asChild>
+            <Pressable style={styles.button} accessibilityRole="button">
+              <Text style={styles.buttonText}>Shfleto katalogun</Text>
+              <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.white} size={15} />
+            </Pressable>
+          </Link>
+        </View>
       )}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.canvas }, content: { padding: spacing.page, paddingTop: 28, paddingBottom: 30 },
-  kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.6, fontWeight: '800' }, title: { color: palette.ink, fontSize: 29, fontWeight: '900', marginTop: 7 },
-  subtitle: { color: palette.muted, fontSize: 13, marginTop: 5, marginBottom: 20 }, grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  empty: { alignItems: 'center', backgroundColor: palette.white, borderRadius: 22, padding: 26, marginTop: 18 }, heart: { color: palette.leaf, fontSize: 44 }, emptyTitle: { color: palette.ink, fontSize: 16, fontWeight: '800', marginTop: 8 }, emptyText: { color: palette.muted, fontSize: 12, textAlign: 'center', marginTop: 5 },
-  button: { backgroundColor: palette.forest, color: palette.white, overflow: 'hidden', paddingHorizontal: 17, paddingVertical: 12, borderRadius: 13, fontWeight: '800', marginTop: 17 },
+  page: { flex: 1, backgroundColor: palette.canvas },
+  content: { padding: spacing.page, paddingTop: 24, paddingBottom: 32 },
+  kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.5, fontWeight: '800' },
+  headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 6, marginBottom: 21 },
+  title: { color: palette.ink, fontSize: 29, fontWeight: '800', letterSpacing: -0.5 },
+  subtitle: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 5 },
+  countBadge: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  count: { color: palette.forest, fontSize: 14, fontWeight: '800' },
+  loading: { marginTop: 28 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  empty: { alignItems: 'center', backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 22, paddingHorizontal: 24, paddingVertical: 30, marginTop: 10 },
+  emptyIcon: { width: 54, height: 54, borderRadius: 18, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
+  emptyTitle: { color: palette.ink, fontSize: 16, fontWeight: '800', textAlign: 'center' },
+  emptyText: { color: palette.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6, maxWidth: 250 },
+  button: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: palette.forest, borderRadius: 14, paddingHorizontal: 16, marginTop: 20 },
+  buttonText: { color: palette.white, fontSize: 12, fontWeight: '800' },
 });

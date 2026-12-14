@@ -19,15 +19,21 @@ export default function TabLayout() {
     <Tabs screenOptions={{
       headerShown: false,
       tabBarActiveTintColor: palette.forest,
-      tabBarInactiveTintColor: '#89958B',
+      tabBarInactiveTintColor: palette.muted,
       tabBarStyle: {
-        backgroundColor: '#FFFFFF',
-        borderTopColor: '#E7EBE3',
+        backgroundColor: palette.white,
+        borderTopColor: palette.line,
+        borderTopWidth: 1,
         height: 49 + insets.bottom + tabBarLift,
         paddingTop: 6,
         paddingBottom: insets.bottom + tabBarLift,
+        elevation: 8,
+        shadowColor: '#17251C',
+        shadowOpacity: 0.06,
+        shadowRadius: 12,
+        shadowOffset: { width: 0, height: -4 },
       },
-      tabBarLabelStyle: { fontSize: 10, fontWeight: '700' },
+      tabBarLabelStyle: { fontSize: 9, fontWeight: '700' },
     }}>
       <Tabs.Screen name="index" options={{ title: 'Kryefaqja', tabBarIcon: ({ color }) => <SymbolView name={icons.index} tintColor={color} size={21} /> }} />
       <Tabs.Screen name="search" options={{ title: 'Kërko', tabBarIcon: ({ color }) => <SymbolView name={icons.search} tintColor={color} size={21} /> }} />

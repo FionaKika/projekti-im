@@ -1,16 +1,18 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
-import { hyr, krijoLlogari } from "@/lib/sesioni";
+import { useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+
+import { palette } from '../design/tokens';
+import { hyr, krijoLlogari } from '../lib/sesioni';
 
 export default function Hyrja() {
-  const [email, setEmail] = useState("");
-  const [fjalekalimi, setFjalekalimi] = useState("");
+  const [email, setEmail] = useState('');
+  const [fjalekalimi, setFjalekalimi] = useState('');
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
   const [duke, setDuke] = useState(false);
 
-  async function vepro(cili: "hyr" | "krijo") {
+  async function vepro(cili: 'hyr' | 'krijo') {
     if (!email.trim() || !fjalekalimi) {
-      setMesazhi({ tekst: "Shkruani email-in dhe fjalëkalimin.", gabim: true });
+      setMesazhi({ tekst: 'Shkruani email-in dhe fjalëkalimin.', gabim: true });
       return;
     }
     if (fjalekalimi.length < 6) {
@@ -21,13 +23,10 @@ export default function Hyrja() {
     setDuke(true);
     setMesazhi(null);
     try {
-      if (cili === "hyr") {
+      if (cili === 'hyr') {
         await hyr(email, fjalekalimi);
-      } else if ((await krijoLlogari(email, fjalekalimi)) === "konfirmo") {
-        setMesazhi({
-          tekst: "Llogaria u krijua. Kontrollo email-in për konfirmim, pastaj hyr.",
-          gabim: false,
-        });
+      } else if ((await krijoLlogari(email, fjalekalimi)) === 'konfirmo') {
+        setMesazhi({ tekst: 'Llogaria u krijua. Kontrollo email-in për konfirmim, pastaj hyr.', gabim: false });
       }
     } catch (e) {
       setMesazhi({ tekst: (e as Error).message, gabim: true });
@@ -37,71 +36,76 @@ export default function Hyrja() {
   }
 
   return (
-    <View style={styles.ekrani}>
-      <Text style={styles.logo}>pricely<Text style={styles.pika}>.</Text></Text>
-      <Text style={styles.titulli}>Mirë se erdhe!</Text>
-      <Text style={styles.nentitulli}>Hyr ose krijo llogarinë tënde për të krahasuar çmimet.</Text>
+    <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <View style={styles.brandMark}><Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text></View>
+      <Text style={styles.kicker}>MIRË SE ERDHE</Text>
+      <Text style={styles.title}>Krahaso më me siguri.</Text>
+      <Text style={styles.subtitle}>Hyr në llogarinë tënde ose krijo një të re për të vazhduar.</Text>
 
-      <TextInput
-        style={styles.fusha}
-        placeholder="Email-i"
-        placeholderTextColor="#78857B"
-        value={email}
-        onChangeText={setEmail}
-        autoCapitalize="none"
-        autoComplete="email"
-        keyboardType="email-address"
-      />
-      <TextInput
-        style={styles.fusha}
-        placeholder="Fjalëkalimi (minimumi 6 karaktere)"
-        placeholderTextColor="#78857B"
-        value={fjalekalimi}
-        onChangeText={setFjalekalimi}
-        secureTextEntry
-        autoComplete="password"
-      />
+      <View style={styles.form}>
+        <Text style={styles.label}>EMAIL-I</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="emri@shembull.com"
+          placeholderTextColor={palette.muted}
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          autoCorrect={false}
+          autoComplete="email"
+          keyboardType="email-address"
+        />
 
-      {mesazhi ? (
-        <Text accessibilityRole="alert" style={mesazhi.gabim ? styles.gabimi : styles.info}>
-          {mesazhi.tekst}
-        </Text>
-      ) : null}
+        <Text style={[styles.label, styles.passwordLabel]}>FJALËKALIMI</Text>
+        <TextInput
+          style={styles.input}
+          placeholder="Së paku 6 karaktere"
+          placeholderTextColor={palette.muted}
+          value={fjalekalimi}
+          onChangeText={setFjalekalimi}
+          secureTextEntry
+          autoComplete="password"
+        />
 
-      <Pressable
-        style={[styles.butoni, duke && styles.duke]}
-        onPress={() => void vepro("hyr")}
-        disabled={duke}
-        accessibilityRole="button"
-      >
-        <Text style={styles.butoniTekst}>{duke ? "Prisni…" : "Hyr"}</Text>
-      </Pressable>
-      <Pressable
-        style={[styles.dytesor, duke && styles.duke]}
-        onPress={() => void vepro("krijo")}
-        disabled={duke}
-        accessibilityRole="button"
-      >
-        <Text style={styles.dytesorTekst}>Krijo llogari</Text>
-      </Pressable>
-      <Text style={styles.privacy}>Çmimet e raportuara prej teje ruhen në llogarinë tënde.</Text>
-    </View>
+        {mesazhi ? <Text accessibilityRole="alert" style={mesazhi.gabim ? styles.error : styles.success}>{mesazhi.tekst}</Text> : null}
+
+        <Pressable style={[styles.primaryButton, duke && styles.disabled]} onPress={() => void vepro('hyr')} disabled={duke} accessibilityRole="button">
+          {duke ? <ActivityIndicator color={palette.white} /> : <Text style={styles.primaryText}>Hyr në llogari</Text>}
+        </Pressable>
+        <Pressable style={[styles.secondaryButton, duke && styles.disabled]} onPress={() => void vepro('krijo')} disabled={duke} accessibilityRole="button">
+          <Text style={styles.secondaryText}>Krijo llogari të re</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.privacy}>
+        <Text style={styles.privacyMark}>✓</Text>
+        <Text style={styles.privacyText}>Të dhënat e raportimeve lidhen me llogarinë tënde dhe kontrollohen para publikimit.</Text>
+      </View>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  ekrani: { flex: 1, padding: 24, gap: 13, justifyContent: "center", backgroundColor: "#F6F7F2" },
-  logo: { color: "#1B4732", fontSize: 38, fontWeight: "900", letterSpacing: -1.5 },
-  pika: { color: "#C8F36A" },
-  titulli: { fontSize: 23, fontWeight: "900", color: "#1D2D24", marginTop: 8 },
-  nentitulli: { fontSize: 14, lineHeight: 21, color: "#78857B", marginBottom: 10 },
-  fusha: { padding: 15, fontSize: 15, borderRadius: 14, borderWidth: 1, borderColor: "#E7EBE3", backgroundColor: "#FFFFFF", color: "#1D2D24" },
-  gabimi: { color: "#B85447", fontSize: 12, lineHeight: 18 },
-  info: { color: "#1B4732", fontSize: 12, lineHeight: 18 },
-  butoni: { marginTop: 5, padding: 15, borderRadius: 14, backgroundColor: "#1B4732", alignItems: "center" },
-  butoniTekst: { color: "#FFFFFF", fontWeight: "800", fontSize: 15 },
-  dytesor: { padding: 14, borderRadius: 14, borderWidth: 1.5, borderColor: "#1B4732", alignItems: "center" },
-  dytesorTekst: { color: "#1B4732", fontWeight: "800", fontSize: 14 },
-  privacy: { color: "#78857B", fontSize: 10, textAlign: "center", marginTop: 7 },
-  duke: { opacity: 0.6 },
+  page: { flex: 1, backgroundColor: palette.canvas },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 25, paddingVertical: 34 },
+  brandMark: { alignSelf: 'flex-start', paddingHorizontal: 14, paddingVertical: 9, borderRadius: 14, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, marginBottom: 32 },
+  brand: { color: palette.ink, fontSize: 21, fontWeight: '800', letterSpacing: -0.8 },
+  brandDot: { color: palette.leaf },
+  kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: '800', letterSpacing: -0.5, color: palette.ink, marginTop: 7 },
+  subtitle: { fontSize: 13, lineHeight: 20, color: palette.muted, marginTop: 6, marginBottom: 23 },
+  form: { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 21, padding: 18 },
+  label: { color: palette.ink, fontSize: 10, letterSpacing: 0.6, fontWeight: '700', marginBottom: 7 },
+  input: { minHeight: 49, paddingHorizontal: 13, fontSize: 13, borderRadius: 13, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.canvas, color: palette.ink },
+  passwordLabel: { marginTop: 16 },
+  error: { color: palette.danger, fontSize: 11, lineHeight: 17, marginTop: 12 },
+  success: { color: palette.forest, fontSize: 11, lineHeight: 17, marginTop: 12 },
+  primaryButton: { minHeight: 49, borderRadius: 14, backgroundColor: palette.forest, alignItems: 'center', justifyContent: 'center', marginTop: 19 },
+  primaryText: { color: palette.white, fontWeight: '800', fontSize: 13 },
+  secondaryButton: { minHeight: 47, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
+  secondaryText: { color: palette.forest, fontWeight: '700', fontSize: 12 },
+  disabled: { opacity: 0.65 },
+  privacy: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 4, marginTop: 18 },
+  privacyMark: { color: palette.forest, fontSize: 13, fontWeight: '900' },
+  privacyText: { flex: 1, color: palette.muted, fontSize: 10, lineHeight: 16 },
 });

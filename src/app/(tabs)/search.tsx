@@ -1,3 +1,5 @@
+import { Link } from 'expo-router';
+import { SymbolView } from 'expo-symbols';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -11,39 +13,82 @@ export default function SearchScreen() {
   const { products: catalog, loading, error } = useProducts();
   const categories = useMemo(() => ['Të gjitha', ...new Set(catalog.map((product) => product.category))], [catalog]);
   const products = useMemo(() => catalog.filter((product) => {
-    const matchesQuery = `${product.name} ${product.brand} ${product.category} ${product.barcode}`.toLocaleLowerCase().includes(query.toLocaleLowerCase());
-    return matchesQuery && (category === 'Të gjitha' || product.category === category);
+    const searchText = `${product.name} ${product.brand} ${product.category} ${product.barcode}`.toLocaleLowerCase();
+    return searchText.includes(query.trim().toLocaleLowerCase()) && (category === 'Të gjitha' || category === product.category);
   }), [catalog, query, category]);
 
   return (
-    <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+    <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <Text style={styles.kicker}>KATALOGU</Text>
-      <Text style={styles.title}>Gjej çmimin{'\n'}më të mirë.</Text>
+      <Text style={styles.title}>Kërko produkte</Text>
+      <Text style={styles.subtitle}>Krahaso produktet dhe çmimet e miratuara në Mitrovicë.</Text>
+
       <View style={styles.search}>
-        <Text style={styles.searchIcon}>⌕</Text>
-        <TextInput value={query} onChangeText={setQuery} placeholder="Produkt, markë ose barkod" placeholderTextColor={palette.muted} style={styles.input} returnKeyType="search" />
-        <Text style={styles.barcode}>▦</Text>
+        <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={palette.muted} size={18} />
+        <TextInput
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Emri, marka ose barkodi"
+          placeholderTextColor={palette.muted}
+          style={styles.input}
+          returnKeyType="search"
+          accessibilityLabel="Kërko emër, markë ose barkod"
+        />
+        {query.length > 0 && <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Pastro kërkimin"><SymbolView name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} tintColor={palette.muted} size={18} /></Pressable>}
+        <Link href="/(tabs)/scan" asChild>
+          <Pressable style={styles.scanButton} accessibilityRole="button" accessibilityLabel="Skano barkodin">
+            <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={21} />
+          </Pressable>
+        </Link>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+
+      {categories.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
         {categories.map((item) => <Pressable key={item} onPress={() => setCategory(item)} style={[styles.chip, category === item && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: category === item }}><Text style={[styles.chipText, category === item && styles.chipTextActive]}>{item}</Text></Pressable>)}
-      </ScrollView>
-      <View style={styles.resultsHeader}><Text style={styles.resultsTitle}>{query ? 'Rezultatet' : 'Produkte të njohura'}</Text><Text style={styles.count}>{products.length} produkte</Text></View>
-      {loading ? <ActivityIndicator style={styles.loading} color={palette.forest} /> : error ? <Text style={styles.error}>{error}</Text> : products.length ? <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View> : <View style={styles.empty}><Text style={styles.emptyIcon}>⌕</Text><Text style={styles.emptyTitle}>{catalog.length ? 'Nuk u gjet produkt' : 'Katalogu po plotësohet'}</Text><Text style={styles.emptyText}>{catalog.length ? 'Provo një emër, markë ose barkod tjetër.' : 'Produktet lokale do të shfaqen këtu pasi të shtohen.'}</Text></View>}
+      </ScrollView>}
+
+      <View style={styles.resultsHeader}>
+        <Text style={styles.resultsTitle}>{query ? 'Rezultatet' : 'Produktet në katalog'}</Text>
+        <Text style={styles.count}>{products.length} produkte</Text>
+      </View>
+
+      {loading ? <ActivityIndicator style={styles.loading} color={palette.forest} /> : error ? (
+        <View style={styles.empty}><Text style={styles.emptyTitle}>Katalogu nuk u ngarkua</Text><Text style={styles.emptyText}>{error}</Text></View>
+      ) : products.length ? (
+        <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View>
+      ) : (
+        <View style={styles.empty}>
+          <View style={styles.emptyIcon}><SymbolView name={{ ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }} tintColor={palette.forest} size={23} /></View>
+          <Text style={styles.emptyTitle}>{catalog.length ? 'Nuk u gjet produkt' : 'Katalogu po plotësohet'}</Text>
+          <Text style={styles.emptyText}>{catalog.length ? 'Provo një emër, markë ose barkod tjetër.' : 'Produktet lokale do të shfaqen këtu pasi të shtohen.'}</Text>
+        </View>
+      )}
       <Text style={styles.disclaimer}>Çmimet publike shfaqen vetëm pasi të miratohen.</Text>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.canvas }, content: { padding: spacing.page, paddingBottom: 28 },
-  kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.6, fontWeight: '800', marginTop: 12 },
-  title: { color: palette.ink, fontSize: 30, lineHeight: 34, fontWeight: '900', letterSpacing: -0.7, marginTop: 7, marginBottom: 18 },
-  search: { height: 53, borderRadius: 16, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 13 },
-  searchIcon: { color: palette.muted, fontSize: 25, marginRight: 8 }, input: { flex: 1, color: palette.ink, fontSize: 13 }, barcode: { color: palette.forest, fontSize: 21 },
-  chips: { gap: 8, paddingVertical: 16 }, chip: { borderRadius: 18, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 8 },
-  chipActive: { backgroundColor: palette.forest, borderColor: palette.forest }, chipText: { color: palette.muted, fontSize: 11, fontWeight: '700' }, chipTextActive: { color: palette.white },
-  resultsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }, resultsTitle: { color: palette.ink, fontSize: 17, fontWeight: '800' }, count: { color: palette.muted, fontSize: 11 },
+  page: { flex: 1, backgroundColor: palette.canvas },
+  content: { padding: spacing.page, paddingTop: 22, paddingBottom: 30 },
+  kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.5, fontWeight: '800' },
+  title: { color: palette.ink, fontSize: 29, lineHeight: 35, fontWeight: '800', letterSpacing: -0.6, marginTop: 7 },
+  subtitle: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 5, marginBottom: 18 },
+  search: { minHeight: 54, borderRadius: 16, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 14, paddingRight: 9 },
+  input: { flex: 1, color: palette.ink, fontSize: 13, minHeight: 50 },
+  scanButton: { width: 37, height: 37, borderRadius: 12, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  chips: { gap: 8, paddingVertical: 16 },
+  chip: { borderRadius: 18, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, paddingHorizontal: 13, paddingVertical: 8 },
+  chipActive: { backgroundColor: palette.forest, borderColor: palette.forest },
+  chipText: { color: palette.muted, fontSize: 11, fontWeight: '700' },
+  chipTextActive: { color: palette.white },
+  resultsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
+  resultsTitle: { color: palette.ink, fontSize: 16, fontWeight: '800' },
+  count: { color: palette.muted, fontSize: 11 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
-  empty: { backgroundColor: palette.white, padding: 28, alignItems: 'center', borderRadius: 20, marginTop: 15, borderWidth: 1, borderColor: palette.line }, emptyIcon: { color: palette.leaf, fontSize: 34 }, emptyTitle: { color: palette.ink, fontSize: 16, fontWeight: '800', marginTop: 7 }, emptyText: { color: palette.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 5 },
-  loading: { marginTop: 28 }, error: { color: palette.danger, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 16 }, disclaimer: { color: palette.muted, fontSize: 10, textAlign: 'center', marginTop: 14 },
+  loading: { marginTop: 28 },
+  empty: { backgroundColor: palette.white, padding: 24, alignItems: 'center', borderRadius: 20, marginTop: 8, borderWidth: 1, borderColor: palette.line },
+  emptyIcon: { width: 46, height: 46, borderRadius: 15, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', marginBottom: 8 },
+  emptyTitle: { color: palette.ink, fontSize: 15, fontWeight: '800', textAlign: 'center' },
+  emptyText: { color: palette.muted, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 5 },
+  disclaimer: { color: palette.muted, fontSize: 9, textAlign: 'center', marginTop: 15 },
 });
