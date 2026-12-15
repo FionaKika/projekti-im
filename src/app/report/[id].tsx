@@ -116,12 +116,6 @@ export default function ReportPriceScreen() {
       return;
     }
 
-    if (!photoUri) {
-      setMessage('Bëj një fotografi si dëshmi.');
-      setMessageIsError(true);
-      return;
-    }
-
     if (!coordinates) {
       setMessage('Shto vendndodhjen e dyqanit për të vazhduar.');
       setMessageIsError(true);
@@ -152,30 +146,27 @@ export default function ReportPriceScreen() {
         throw new Error('Nuk je e kyçur në Supabase.');
       }
 
-      // Përgatit fotografinë
-      const photoResponse = await fetch(photoUri);
-      const photoBlob = await photoResponse.blob();
+      let evidencePath: string | null = null;
 
-      const jpegBlob = new Blob([photoBlob], {
-        type: 'image/jpeg',
-      });
+      if (photoUri) {
+        // Përgatit dhe ruaj fotografinë vetëm nëse përdoruesi e ka bërë.
+        const photoResponse = await fetch(photoUri);
+        const photoBlob = await photoResponse.blob();
+        const jpegBlob = new Blob([photoBlob], { type: 'image/jpeg' });
+        const filePath = `${user.id}/pending/${Date.now()}-${product.id}.jpg`;
 
-      // Ruaj fotografinë në dosjen personale të përdoruesit
-      const filePath =
-        `${user.id}/pending/${Date.now()}-${product.id}.jpg`;
+        const { data: uploadedPhoto, error: uploadError } = await supabase.storage
+          .from('price-evidence')
+          .upload(filePath, jpegBlob, {
+            contentType: 'image/jpeg',
+            upsert: false,
+          });
 
-      const {
-        data: uploadedPhoto,
-        error: uploadError,
-      } = await supabase.storage
-        .from('price-evidence')
-        .upload(filePath, jpegBlob, {
-          contentType: 'image/jpeg',
-          upsert: false,
-        });
+        if (uploadError) {
+          throw new Error('GABIM FOTO: ' + uploadError.message);
+        }
 
-      if (uploadError) {
-        throw new Error('GABIM FOTO: ' + uploadError.message);
+        evidencePath = uploadedPhoto.path;
       }
 
       // Ruaj raportin dhe pronarin e tij në Supabase
@@ -188,7 +179,7 @@ export default function ReportPriceScreen() {
           price: numericPrice,
           latitude: coordinates.latitude,
           longitude: coordinates.longitude,
-          evidence_path: uploadedPhoto.path,
+          evidence_path: evidencePath,
           status: 'pending',
         });
 
@@ -272,7 +263,7 @@ export default function ReportPriceScreen() {
         style={styles.textInput}
       />
 
-      <Text style={styles.label}>DËSHMIA</Text>
+      <Text style={styles.label}>FOTOGRAFIA E ETIKETËS (OPSIONALE)</Text>
 
       {photoUri ? (
         <View style={styles.photoPreview}>
@@ -309,9 +300,9 @@ export default function ReportPriceScreen() {
           style={styles.photoButton}
         >
           <View style={styles.photoIconCircle}><SymbolView name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} tintColor={palette.forest} size={20} /></View>
-          <Text style={styles.photoTitle}>Fotografo dëshminë</Text>
+          <Text style={styles.photoTitle}>Shto fotografi</Text>
           <Text style={styles.photoHint}>
-            Fotoja përdoret për verifikimin e raportimit.
+            Mund ta shtosh për të ndihmuar verifikimin.
           </Text>
         </Pressable>
       )}

@@ -36,6 +36,9 @@ create table if not exists public.price_reports (
   created_at timestamptz not null default now()
 );
 
+-- Fotografitë janë opsionale; GPS-i mbetet i detyrueshëm.
+alter table public.price_reports alter column evidence_path drop not null;
+
 alter table public.price_reports add column if not exists pronari_id uuid references auth.users(id) on delete cascade;
 
 create index if not exists price_reports_product_status_idx

@@ -5,7 +5,7 @@
 - Katalogu, kërkimi, skaneri dhe krahasimi lexojnë të dhëna nga Supabase.
 - Vetëm raportimet me statusin `approved` shfaqen si çmime publike.
 - Blerësit mund të shfletojnë e krahasojnë pa krijuar llogari; llogaria kërkohet vetëm për të raportuar çmim.
-- Raportimi përfshin produktin, dyqanin, çmimin, fotografinë e etiketës dhe GPS-in; kamera/vendndodhja kërkohen vetëm kur përdoruesi nis funksionin.
+- Raportimi përfshin produktin, dyqanin, çmimin dhe GPS-in; fotografia e etiketës është opsionale. Kamera/vendndodhja kërkohen vetëm kur përdoruesi nis funksionin përkatës.
 - Raportet e reja ruhen si `pending`; fotot mbahen në bucket privat.
 - Çmimet dhe produktet shembull janë hequr nga kodi i aplikacionit dhe seed-i SQL.
 - `eas.json` ka profilin `preview` për APK dhe `production` për AAB.
