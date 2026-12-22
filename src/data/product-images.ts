@@ -94,7 +94,7 @@ export function getProductDisplayOverride(product: {
 }): Pick<import('./products').Product, 'name' | 'brand' | 'description'> | null {
   return isIbudgetFusilli(product)
     ? {
-        name: 'Makarona Fusilli Gomiti',
+        name: 'Makarona spirale',
         brand: 'iBudget',
         description: 'Makarona të shkurtra me formë spirale, në paketim 400 g.',
       }
