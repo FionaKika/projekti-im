@@ -31,6 +31,21 @@ export async function krijoLlogari(email: string, fjalekalimi: string): Promise<
   return data.session ? "hyri" : "konfirmo";
 }
 
+export async function dergoRikthimFjalekalimi(email: string, redirectTo: string): Promise<void> {
+  const { error } = await klienti().auth.resetPasswordForEmail(email.trim().toLowerCase(), { redirectTo });
+  if (error) throw new Error(error.message);
+}
+
+export async function shkembyeKodRikthimi(code: string): Promise<void> {
+  const { error } = await klienti().auth.exchangeCodeForSession(code);
+  if (error) throw new Error(error.message);
+}
+
+export async function ndryshoFjalekalimin(fjalekalimi: string): Promise<void> {
+  const { error } = await klienti().auth.updateUser({ password: fjalekalimi });
+  if (error) throw new Error(error.message);
+}
+
 export async function dil(): Promise<void> {
   const { error } = await klienti().auth.signOut();
   if (error) throw new Error(error.message);

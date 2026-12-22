@@ -32,7 +32,7 @@ export default function SearchScreen() {
   const products = useMemo(() => catalog.filter((product) => {
     const searchText = `${product.name} ${product.brand} ${product.category} ${categoryName(product.category)} ${product.barcode ?? ''}`.toLocaleLowerCase();
     return searchText.includes(query.trim().toLocaleLowerCase()) && (category === 'Të gjitha' || category === product.category);
-  }), [catalog, query, category]);
+  }), [catalog, query, category, categoryName]);
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>

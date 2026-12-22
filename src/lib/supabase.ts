@@ -2,6 +2,7 @@
 import "react-native-url-polyfill/auto";
 
 import { createClient } from "@supabase/supabase-js";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { AppState } from "react-native";
 
 const url = process.env.EXPO_PUBLIC_SUPABASE_URL;
@@ -12,9 +13,11 @@ export const isSupabaseConfigured = Boolean(url && celesi);
 export const supabase = isSupabaseConfigured
   ? createClient(url!, celesi!, {
       auth: {
+        storage: AsyncStorage,
         autoRefreshToken: true,
-        persistSession: false,
+        persistSession: true,
         detectSessionInUrl: false,
+        flowType: "pkce",
       },
     })
   : null;

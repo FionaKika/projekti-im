@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import * as Linking from 'expo-linking';
 
-import { hyr, krijoLlogari } from '../lib/sesioni';
+import { dergoRikthimFjalekalimi, hyr, krijoLlogari } from '../lib/sesioni';
 import { useLanguage } from '../context/language';
 
 const loginColors = {
@@ -33,16 +34,19 @@ const styles = StyleSheet.create({
   languageButtonActive: { backgroundColor: loginColors.purple },
   languageText: { color: loginColors.muted, fontSize: 9, letterSpacing: 0.45, fontWeight: '800' },
   languageTextActive: { color: loginColors.white, fontWeight: '900' },
-  brandMark: { alignSelf: 'flex-start', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E7E0F0', marginBottom: 32 },
+  brandMark: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 9, paddingHorizontal: 10, paddingVertical: 8, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E7E0F0', marginBottom: 32 },
+  brandIcon: { width: 38, height: 38, borderRadius: 11 },
   brand: { color: loginColors.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.8 },
   brandDot: { color: loginColors.purple },
   kicker: { color: '#C8AEFF', fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
   title: { fontSize: 30, lineHeight: 36, fontWeight: '900', letterSpacing: -0.7, color: loginColors.onDark, marginTop: 7 },
   subtitle: { fontSize: 13, lineHeight: 20, color: loginColors.onDarkMuted, marginTop: 6, marginBottom: 23 },
-  form: { backgroundColor: loginColors.white, borderColor: loginColors.line, borderWidth: 1, borderRadius: 24, padding: 19, shadowColor: '#4B3476', shadowOpacity: 0.09, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
-  label: { color: loginColors.ink, fontSize: 10, letterSpacing: 0.6, fontWeight: '700', marginBottom: 7 },
-  input: { minHeight: 51, paddingHorizontal: 14, fontSize: 13, borderRadius: 15, borderWidth: 1, borderColor: '#E9E3F0', backgroundColor: '#FBFAFD', color: loginColors.ink },
+  form: { backgroundColor: '#211A2C', borderColor: '#3B304C', borderWidth: 1, borderRadius: 24, padding: 19, shadowColor: '#000000', shadowOpacity: 0.24, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 5 },
+  label: { color: '#EAE5F1', fontSize: 10, letterSpacing: 0.6, fontWeight: '700', marginBottom: 7 },
+  input: { minHeight: 51, paddingHorizontal: 14, fontSize: 13, borderRadius: 15, borderWidth: 1, borderColor: '#43374F', backgroundColor: '#17131F', color: '#F8F5FF' },
   passwordLabel: { marginTop: 16 },
+  resetLink: { alignSelf: 'flex-end', paddingVertical: 10, paddingLeft: 8 },
+  resetLinkText: { color: '#C8AEFF', fontSize: 11, fontWeight: '700' },
   error: { color: loginColors.danger, fontSize: 11, lineHeight: 17, marginTop: 12 },
   success: { color: loginColors.success, fontSize: 11, lineHeight: 17, marginTop: 12 },
   primaryButton: { minHeight: 51, borderRadius: 16, backgroundColor: '#6E4CB3', backgroundImage: 'linear-gradient(125deg, #8966D0 0%, #6243AC 100%)', alignItems: 'center', justifyContent: 'center', marginTop: 19 },
@@ -61,6 +65,15 @@ export default function Hyrja() {
   const [fjalekalimi, setFjalekalimi] = useState('');
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
   const [duke, setDuke] = useState(false);
+
+  function gabimiNeShqipAnglisht(e: unknown) {
+    const gabimi = e instanceof Error ? e.message.toLowerCase() : '';
+    if (gabimi.includes('invalid login credentials')) return t('Email-i ose fjalëkalimi nuk është i saktë. Provo përsëri ose rivendos fjalëkalimin.', 'Email or password is incorrect. Try again or reset your password.');
+    if (gabimi.includes('user already registered') || gabimi.includes('already been registered')) return t('Ky email ka llogari tashmë. Hyr ose rivendos fjalëkalimin.', 'An account already uses this email. Sign in or reset your password.');
+    if (gabimi.includes('email not confirmed')) return t('Konfirmo email-in nga mesazhi që të është dërguar, pastaj provo përsëri.', 'Confirm your email using the message we sent, then try again.');
+    if (gabimi.includes('network') || gabimi.includes('fetch')) return t('Nuk u lidhëm me shërbimin. Kontrollo internetin dhe provo përsëri.', 'Could not connect. Check your internet and try again.');
+    return t('Veprimi nuk u krye. Kontrollo të dhënat dhe provo përsëri.', 'The action could not be completed. Check your details and try again.');
+  }
 
   async function vepro(cili: 'hyr' | 'krijo') {
     if (!email.trim() || !fjalekalimi) {
@@ -81,7 +94,24 @@ export default function Hyrja() {
         setMesazhi({ tekst: t('Llogaria u krijua. Kontrollo email-in për konfirmim, pastaj hyr.', 'Account created. Check your email to confirm it, then sign in.'), gabim: false });
       }
     } catch (e) {
-      setMesazhi({ tekst: (e as Error).message, gabim: true });
+      setMesazhi({ tekst: gabimiNeShqipAnglisht(e), gabim: true });
+    } finally {
+      setDuke(false);
+    }
+  }
+
+  async function kerkoRikthimFjalekalimi() {
+    if (!email.trim()) {
+      setMesazhi({ tekst: t('Shkruaj email-in dhe pastaj shtyp “Ke harruar fjalëkalimin?”.', 'Enter your email first, then tap “Forgot password?”.'), gabim: true });
+      return;
+    }
+    setDuke(true);
+    setMesazhi(null);
+    try {
+      await dergoRikthimFjalekalimi(email, Linking.createURL('/reset-password'));
+      setMesazhi({ tekst: t('Nëse ekziston llogari me këtë email, do të marrësh lidhjen për rivendosje.', 'If an account exists for this email, you will receive a reset link.'), gabim: false });
+    } catch (e) {
+      setMesazhi({ tekst: gabimiNeShqipAnglisht(e), gabim: true });
     } finally {
       setDuke(false);
     }
@@ -103,7 +133,10 @@ export default function Hyrja() {
           <Text style={[styles.languageText, language === 'en' && styles.languageTextActive]}>ENG</Text>
         </Pressable>
       </View>
-      <View style={styles.brandMark}><Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text></View>
+      <View style={styles.brandMark}>
+        <Image source={require('../../assets/images/pricely-icon.png')} style={styles.brandIcon} accessibilityLabel={t('Ikona e Pricely', 'Pricely app icon')} />
+        <Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text>
+      </View>
       <Text style={styles.kicker}>{t('MIRË SE ERDHE', 'WELCOME')}</Text>
       <Text style={styles.title}>{t('Gjej çmimin më të mirë.', 'Find the best price.')}</Text>
       <Text style={styles.subtitle}>{t('Hyr në llogarinë tënde ose krijo një të re për të vazhduar.', 'Sign in or create an account to continue.')}</Text>
@@ -113,7 +146,7 @@ export default function Hyrja() {
         <TextInput
           style={styles.input}
           placeholder={t('emri@shembull.com', 'name@example.com')}
-          placeholderTextColor={loginColors.muted}
+          placeholderTextColor="#AAA0B8"
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -126,12 +159,16 @@ export default function Hyrja() {
         <TextInput
           style={styles.input}
           placeholder={t('Së paku 6 karaktere', 'At least 6 characters')}
-          placeholderTextColor={loginColors.muted}
+          placeholderTextColor="#AAA0B8"
           value={fjalekalimi}
           onChangeText={setFjalekalimi}
           secureTextEntry
           autoComplete="password"
         />
+
+        <Pressable style={styles.resetLink} onPress={() => void kerkoRikthimFjalekalimi()} disabled={duke} accessibilityRole="button">
+          <Text style={styles.resetLinkText}>{t('Ke harruar fjalëkalimin?', 'Forgot password?')}</Text>
+        </Pressable>
 
         {mesazhi ? <Text accessibilityRole="alert" style={mesazhi.gabim ? styles.error : styles.success}>{mesazhi.tekst}</Text> : null}
 

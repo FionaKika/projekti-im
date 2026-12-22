@@ -1,16 +1,16 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import type * as Supabase from "./hyrja";
+import * as online from "./hyrja";
 import * as offline from "./hyrja-offline";
 
-const burimi: typeof Supabase =
+const burimi: typeof online =
   process.env.EXPO_PUBLIC_OFFLINE === "1"
-    ? (offline satisfies typeof Supabase)
-    : require("./hyrja");
+    ? (offline satisfies typeof online)
+    : online;
 
 export type { Perdoruesi } from "./hyrja";
-export const { hyr, krijoLlogari, dil } = burimi;
+export const { hyr, krijoLlogari, dergoRikthimFjalekalimi, shkembyeKodRikthimi, ndryshoFjalekalimin, dil } = burimi;
 
-type Sesioni = { perdoruesi: Supabase.Perdoruesi | null; dukeLexuar: boolean };
+type Sesioni = { perdoruesi: online.Perdoruesi | null; dukeLexuar: boolean };
 const SesioniContext = createContext<Sesioni>({ perdoruesi: null, dukeLexuar: true });
 
 export function SesioniProvider({ children }: { children: ReactNode }) {

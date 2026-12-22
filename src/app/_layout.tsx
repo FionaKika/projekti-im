@@ -42,6 +42,7 @@ function Harta() {
       <SafeAreaView style={styles.root} edges={["top"]}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
           <Stack.Screen name="privacy" />
+          <Stack.Screen name="reset-password" />
           <Stack.Protected guard={perdoruesi !== null}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="product/[id]" options={{ presentation: "card" }} />

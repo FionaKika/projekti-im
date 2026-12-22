@@ -32,6 +32,18 @@ export async function krijoLlogari(email: string, fjalekalimi: string): Promise<
   return "hyri";
 }
 
+export async function dergoRikthimFjalekalimi(): Promise<void> {
+  throw new Error("Rikthimi i fjalëkalimit kërkon lidhje me internetin.");
+}
+
+export async function shkembyeKodRikthimi(): Promise<void> {
+  throw new Error("Rikthimi i fjalëkalimit kërkon lidhje me internetin.");
+}
+
+export async function ndryshoFjalekalimin(): Promise<void> {
+  throw new Error("Rikthimi i fjalëkalimit kërkon lidhje me internetin.");
+}
+
 export async function dil(): Promise<void> {
   aktuali = null;
   njofto();
