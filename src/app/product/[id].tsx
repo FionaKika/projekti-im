@@ -1,18 +1,22 @@
 import { Link, router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ProductPhoto } from '../../components/product-photo';
 import { useProducts } from '../../context/products';
 import { useSavedProducts } from '../../context/saved-products';
 import { getLowestPrice } from '../../data/products';
-import { palette, spacing } from '../../design/tokens';
+import { spacing, type Palette } from '../../design/tokens';
 import { useLanguage } from '../../context/language';
+import { useTheme } from '../../context/theme';
 
 export default function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { products, loading, error } = useProducts();
   const { language, t, categoryName } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const product = products.find((item) => item.id === id);
   const { isSaved, toggleSaved } = useSavedProducts();
 
@@ -22,6 +26,9 @@ export default function ProductDetailsScreen() {
   const lowest = getLowestPrice(product);
   const sortedPrices = [...product.prices].sort((a, b) => a.price - b.price);
   const highestPrice = sortedPrices[sortedPrices.length - 1];
+  const lowestDiscount = lowest?.regularPrice && lowest.regularPrice > lowest.price
+    ? Math.round((1 - lowest.price / lowest.regularPrice) * 100)
+    : null;
   const formatValidUntil = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(language === 'sq' ? 'sq-AL' : 'en-GB', { day: 'numeric', month: 'long' });
 
   return (
@@ -50,7 +57,7 @@ export default function ProductDetailsScreen() {
       {lowest ? (
         <View style={styles.lowestCard}>
           <View style={styles.lowestHeading}>
-            <View style={styles.checkBadge}><SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={palette.forest} size={12} /></View>
+            <View style={styles.checkBadge}><SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={palette.successInk} size={12} /></View>
             <Text style={styles.lowestLabel}>{t('ÇMIMI MË I ULËT I MIRATUAR', 'LOWEST APPROVED PRICE')}</Text>
           </View>
           <View style={styles.lowestRow}>
@@ -58,7 +65,13 @@ export default function ProductDetailsScreen() {
               <Text style={styles.lowestStore}>{lowest.store}</Text>
               <Text style={styles.lowestLocation}>{lowest.area}</Text>
             </View>
-            <Text style={styles.lowestPrice}>€{lowest.price.toFixed(2)}</Text>
+            <View style={styles.lowestPrices}>
+              <Text style={styles.lowestPrice}>€{lowest.price.toFixed(2)}</Text>
+              {lowest.regularPrice && lowest.regularPrice > lowest.price && <View style={styles.previousPriceRow}>
+                <Text style={styles.previousPrice}>{t('Ishte', 'Was')} €{lowest.regularPrice.toFixed(2)}</Text>
+                {lowestDiscount !== null && <Text style={styles.discountBadge}>−{lowestDiscount}%</Text>}
+              </View>}
+            </View>
           </View>
           {lowest.validUntil
             ? <Text style={styles.updated}>{t('Oferta vlen deri më', 'Offer valid until')} {formatValidUntil(lowest.validUntil)}</Text>
@@ -91,6 +104,7 @@ export default function ProductDetailsScreen() {
             <View style={styles.priceValue}>
               {index === 0 && <Text style={styles.bestLabel}>{t('MË I LIRI', 'LOWEST')}</Text>}
               <Text style={[styles.shopPrice, index === 0 && styles.lowestShopPrice]}>€{price.price.toFixed(2)}</Text>
+              {price.regularPrice && price.regularPrice > price.price && <Text style={styles.previousShopPrice}>{t('Ishte', 'Was')} €{price.regularPrice.toFixed(2)}</Text>}
             </View>
           </View>
           {highestPrice && highestPrice.price > 0 && <View style={styles.priceTrack}>
@@ -109,7 +123,7 @@ export default function ProductDetailsScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { padding: spacing.page, paddingBottom: 34 },
   topbar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingTop: 4, marginBottom: 15 },
@@ -121,15 +135,19 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: 'row', gap: 7, marginTop: 10 },
   detailPill: { color: palette.muted, backgroundColor: palette.soft, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, fontSize: 10, fontWeight: '600' },
   barcode: { color: palette.muted, fontSize: 10, marginTop: 10 },
-  lowestCard: { backgroundColor: palette.forest, borderRadius: 23, padding: 17, marginBottom: 24 },
+  lowestCard: { backgroundColor: palette.night, borderColor: palette.line, borderWidth: 1, borderRadius: 23, padding: 17, marginBottom: 24 },
   lowestHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   checkBadge: { width: 22, height: 22, borderRadius: 8, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' },
-  lowestLabel: { color: '#DDE9D8', fontSize: 9, fontWeight: '700', letterSpacing: 0.6 },
+  lowestLabel: { color: palette.muted, fontSize: 9, fontWeight: '700', letterSpacing: 0.6 },
   lowestRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 13, gap: 8 },
   lowestCopy: { flex: 1 },
-  lowestStore: { color: palette.white, fontWeight: '800', fontSize: 16 },
-  lowestLocation: { color: '#D1DDD4', fontSize: 10, marginTop: 4 },
-  lowestPrice: { color: palette.white, fontSize: 27, fontWeight: '800', letterSpacing: -0.5 },
+  lowestStore: { color: palette.ink, fontWeight: '800', fontSize: 16 },
+  lowestLocation: { color: palette.muted, fontSize: 10, marginTop: 4 },
+  lowestPrice: { color: palette.ink, fontSize: 27, fontWeight: '800', letterSpacing: -0.5 },
+  lowestPrices: { alignItems: 'flex-end' },
+  previousPriceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 },
+  previousPrice: { color: palette.muted, fontSize: 10, textDecorationLine: 'line-through' },
+  discountBadge: { color: palette.successInk, backgroundColor: palette.success, paddingHorizontal: 6, paddingVertical: 3, borderRadius: 7, fontSize: 9, fontWeight: '900' },
   updated: { color: palette.muted, fontSize: 9, marginTop: 4 },
   noPrices: { padding: 16, borderRadius: 18, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, marginBottom: 23 },
   noPriceIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', marginBottom: 10 },
@@ -140,22 +158,23 @@ const styles = StyleSheet.create({
   sectionSubtitle: { color: palette.muted, fontSize: 10, marginTop: 3 },
   shopCount: { color: palette.forest, backgroundColor: palette.soft, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 6, fontSize: 10, fontWeight: '800' },
   priceCard: { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 18, padding: 12, marginBottom: 8 },
-  bestPriceCard: { borderColor: '#D0E6AD', backgroundColor: '#FBFDF8' },
+  bestPriceCard: { borderColor: palette.leaf, backgroundColor: palette.soft },
   priceCardTop: { flexDirection: 'row', alignItems: 'center' },
   storeMark: { width: 39, height: 39, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   firstStoreMark: { backgroundColor: palette.lime },
-  storeMarkText: { color: palette.forest, fontWeight: '800', fontSize: 15 },
+  storeMarkText: { color: palette.successInk, fontWeight: '800', fontSize: 15 },
   storeDetails: { flex: 1, marginLeft: 11, marginRight: 8 },
   storeName: { color: palette.ink, fontSize: 12, fontWeight: '700' },
   storeArea: { color: palette.muted, fontSize: 10, marginTop: 3 },
   priceValue: { alignItems: 'flex-end' },
   bestLabel: { color: palette.leaf, fontSize: 7, letterSpacing: 0.5, fontWeight: '900', marginBottom: 3 },
   shopPrice: { color: palette.ink, fontWeight: '800', fontSize: 15 },
+  previousShopPrice: { color: palette.muted, fontSize: 9, textDecorationLine: 'line-through', marginTop: 2 },
   lowestShopPrice: { color: palette.forest },
-  priceTrack: { height: 4, backgroundColor: '#EDF1EB', borderRadius: 2, marginTop: 11, overflow: 'hidden' },
-  priceBar: { height: 4, backgroundColor: '#A8B4A8', borderRadius: 2 },
+  priceTrack: { height: 4, backgroundColor: palette.line, borderRadius: 2, marginTop: 11, overflow: 'hidden' },
+  priceBar: { height: 4, backgroundColor: palette.muted, borderRadius: 2 },
   bestPriceBar: { backgroundColor: palette.leaf },
-  reportButton: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, minHeight: 49, borderRadius: 15, backgroundColor: palette.forest, marginTop: 18 },
+  reportButton: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, minHeight: 49, borderRadius: 15, backgroundColor: palette.accent, marginTop: 18 },
   reportButtonText: { color: palette.white, fontSize: 12, fontWeight: '800' },
   footerNote: { color: palette.muted, fontSize: 9, lineHeight: 14, textAlign: 'center', marginTop: 10 },
   stateScreen: { flex: 1, backgroundColor: palette.canvas, alignItems: 'center', justifyContent: 'center', padding: 24 },
@@ -163,4 +182,4 @@ const styles = StyleSheet.create({
   stateText: { color: palette.muted, fontSize: 13 },
   backLink: { marginTop: 12, padding: 10 },
   backText: { color: palette.forest, fontWeight: '700' },
-});
+}); }

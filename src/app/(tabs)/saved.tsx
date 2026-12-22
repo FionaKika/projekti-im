@@ -1,17 +1,21 @@
 import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ProductCard } from '../../components/product-card';
 import { useProducts } from '../../context/products';
 import { useSavedProducts } from '../../context/saved-products';
-import { palette, spacing } from '../../design/tokens';
+import { spacing, type Palette } from '../../design/tokens';
 import { useLanguage } from '../../context/language';
+import { useTheme } from '../../context/theme';
 
 export default function SavedScreen() {
   const { savedIds } = useSavedProducts();
   const { products: catalog, loading, error } = useProducts();
   const { t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const products = catalog.filter((product) => savedIds.includes(product.id));
 
   return (
@@ -46,7 +50,7 @@ export default function SavedScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { padding: spacing.page, paddingTop: 23, paddingBottom: 34 },
   kicker: { color: palette.leaf, fontSize: 9, letterSpacing: 1.6, fontWeight: '900' },
@@ -54,13 +58,13 @@ const styles = StyleSheet.create({
   title: { color: palette.ink, fontSize: 30, fontWeight: '900', letterSpacing: -0.8 },
   subtitle: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 5, maxWidth: 280 },
   countBadge: { width: 44, height: 44, borderRadius: 16, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' },
-  count: { color: palette.forest, fontSize: 15, fontWeight: '900' },
+  count: { color: palette.successInk, fontSize: 15, fontWeight: '900' },
   loading: { marginTop: 28 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
   empty: { alignItems: 'center', backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 24, paddingHorizontal: 24, paddingVertical: 32, marginTop: 10 },
   emptyIcon: { width: 58, height: 58, borderRadius: 19, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', marginBottom: 13 },
   emptyTitle: { color: palette.ink, fontSize: 16, fontWeight: '900', textAlign: 'center' },
   emptyText: { color: palette.muted, fontSize: 12, lineHeight: 18, textAlign: 'center', marginTop: 6, maxWidth: 250 },
-  button: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: palette.forest, borderRadius: 14, paddingHorizontal: 16, marginTop: 20 },
+  button: { minHeight: 46, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 9, backgroundColor: palette.accent, borderRadius: 14, paddingHorizontal: 16, marginTop: 20 },
   buttonText: { color: palette.white, fontSize: 12, fontWeight: '800' },
-});
+}); }

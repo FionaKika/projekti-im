@@ -1,0 +1,52 @@
+import type { Product } from './products';
+import { productImageUrls } from './product-images';
+
+const report = (store: string, price: number, regularPrice: number, validUntil: string, sourceUrl: string) => ({
+  store,
+  area: 'Mitrovicë',
+  price,
+  regularPrice,
+  updated: '2026-12-22',
+  validUntil,
+  sourceUrl,
+});
+
+export const verifiedOffers: Product[] = [
+  { id: 'naimi-pete-pite-500g', barcode: '3905462990111', name: 'Petë për pite', brand: 'Naimi', category: 'Ushqime', amount: '500 g', imageUrl: productImageUrls['naimi-pete-pite-500g'], prices: [report('Durmart Mitrovicë', 0.75, 1.19, '2026-12-24', 'https://fletushkat.online/en/oferta/01MA308235ZWKR5PGV9GQT2JMX')] },
+  { id: 'jaffa-munchmallow-classic-105g', barcode: '8600114000020', name: 'Munchmallow klasik', brand: 'Jaffa', category: 'Ëmbëlsira', amount: '105 g', imageUrl: productImageUrls['jaffa-munchmallow-classic-105g'], prices: [report('Durmart Mitrovicë', 0.59, 0.95, '2026-12-24', 'https://www.fletushkat.online/sq/dyqane/01M18JWVHEA47ADQP1M5EPT3RC')] },
+  { id: 'banini-trik-mix-300g', barcode: '8600462020954', name: 'Trik Mix', brand: 'Banini', category: 'Ushqime', amount: '300 g', imageUrl: productImageUrls['banini-trik-mix-300g'], prices: [report('Durmart Mitrovicë', 0.99, 1.59, '2026-12-24', 'https://www.fletushkat.online/sq/dyqane/01M18JWVHEA47ADQP1M5EPT3RC')] },
+  { id: 'sour-patch-kids-80g', barcode: '7622210442789', name: 'Karamele Sour Patch Kids', brand: 'Sour Patch', category: 'Ëmbëlsira', amount: '80 g', imageUrl: productImageUrls['sour-patch-kids-80g'], prices: [report('Durmart Mitrovicë', 0.49, 0.89, '2026-12-24', 'https://www.fletushkat.online/sq/dyqane/01M18JWVHEA47ADQP1M5EPT3RC')] },
+  { id: 'head-shoulders-menthol-fresh-250ml', barcode: '8700216307734', name: 'Shampo Menthol Fresh', brand: 'Head & Shoulders', category: 'Kujdes personal', amount: '250 ml', imageUrl: productImageUrls['head-shoulders-menthol-fresh-250ml'], prices: [report('Durmart Mitrovicë', 1.99, 3.99, '2026-12-24', 'https://www.fletushkat.online/sq/dyqane/01M18JWVHEA47ADQP1M5EPT3RC')] },
+  { id: 'perwoll-color-1l', barcode: '8690572412282', name: 'Detergjent rrobash për ngjyra', brand: 'Perwoll', category: 'Pastrimi', amount: '1 L', imageUrl: productImageUrls['perwoll-color-1l'], prices: [report('Interex Mitrovicë', 1.49, 3.59, '2026-12-24', 'https://www.fletushkat.online/en/dyqane/01M04EE41RC42FG85ZNV3AYB72')] },
+  { id: 'perwoll-black-1l', barcode: '8690572412275', name: 'Detergjent rrobash për të zeza', brand: 'Perwoll', category: 'Pastrimi', amount: '1 L', imageUrl: productImageUrls['perwoll-black-1l'], prices: [report('Interex Mitrovicë', 1.49, 3.59, '2026-12-24', 'https://www.fletushkat.online/en/dyqane/01M04EE41RC42FG85ZNV3AYB72')] },
+  { id: 'lenor-spring-awakening-1491ml', barcode: '8700216724074', name: 'Zbutës rrobash Spring Awakening', brand: 'Lenor', category: 'Pastrimi', amount: '1.491 L', imageUrl: productImageUrls['lenor-spring-awakening-1491ml'], prices: [report('Interex Mitrovicë', 1.99, 4.79, '2026-12-24', 'https://www.fletushkat.online/en/dyqane/01M04EE41RC42FG85ZNV3AYB72')] },
+  { id: 'colgate-maxfresh-cool-mint-100ml', barcode: '8718951291010', name: 'Pastë dhëmbësh MaxFresh Cool Mint', brand: 'Colgate', category: 'Kujdes personal', amount: '100 ml', imageUrl: productImageUrls['colgate-maxfresh-cool-mint-100ml'], prices: [report('Interex Mitrovicë', 0.79, 2.28, '2026-12-23', 'https://www.fletushkat.online/en/dyqane/01M04EE41RC42FG85ZNV3AYB72')] },
+  { id: 'zvijezda-margarine-250g', barcode: '3858882210102', name: 'Margarinë tavoline', brand: 'Zvijezda', category: 'Ushqime', amount: '250 g', imageUrl: productImageUrls['zvijezda-margarine-250g'], prices: [report('Meridian Express Mitrovicë', 0.75, 1.19, '2026-12-24', 'https://www.fletushkat.online/en/dyqane/01KZQ4HKYJMEYXN18BMVY1GVF3')] },
+  { id: 'vipa-maxi-sweet-spice-115g', barcode: '3905350811009', name: 'Çipsa Sweet & Spice', brand: 'Vipa Maxi', category: 'Ushqime', amount: '115 g', imageUrl: productImageUrls['vipa-maxi-sweet-spice-115g'], prices: [report('Emona Center Mitrovicë', 0.69, 1.25, '2026-12-24', 'https://www.fletushkat.online/en/dyqane/01M18JWVYE6W8GF7JVXBWP1XDP')] },
+  { id: 'vipa-maxi-chilli-lime-115g', barcode: '3905350810989', name: 'Çipsa Chilli & Lime', brand: 'Vipa Maxi', category: 'Ushqime', amount: '115 g', imageUrl: productImageUrls['vipa-maxi-chilli-lime-115g'], prices: [report('Emona Center Mitrovicë', 0.69, 1.25, '2026-12-24', 'https://www.fletushkat.online/en/dyqane/01M18JWVYE6W8GF7JVXBWP1XDP')] },
+  { id: 'novi-hazelnut-chocolate-110g', barcode: '8006380213803', name: 'Çokollatë me lajthi', brand: 'Novi', category: 'Ëmbëlsira', amount: '110 g', imageUrl: productImageUrls['novi-hazelnut-chocolate-110g'], prices: [report('Meridian Express Mitrovicë', 1.39, 2.19, '2026-12-23', 'https://www.fletushkat.online/sq/oferta/01MA24Q27BNSTTNB3STWF2193P')] },
+  { id: 'ovako-perfetta-chicken-pate-95g', barcode: '3870114001708', name: 'Pashtetë pule', brand: 'Perfetta', category: 'Ushqime', amount: '95 g', imageUrl: productImageUrls['ovako-perfetta-chicken-pate-95g'], prices: [report('Meridian Express Mitrovicë', 0.69, 1.09, '2026-12-23', 'https://www.fletushkat.online/sq/oferta/01MA24KZGA9CYM5182A2B7WEH6')] },
+  { id: 'golden-phoenix-fries-1kg', barcode: '6154000325695', name: 'Pomfrit i ngrirë', brand: 'Golden Phoenix', category: 'Ushqime', amount: '1 kg', imageUrl: productImageUrls['golden-phoenix-fries-1kg'], prices: [report('Emona Center Mitrovicë', 0.99, 1.99, '2026-12-24', 'https://fletushkat.online/sq/oferta/01MA5PMGGNHS8AWX4DNCD13XEZ')] },
+  { id: 'bifa-keks-oval-lemon-180g', barcode: '8690562041928', name: 'Kek me mbushje limoni', brand: 'Bifa', category: 'Ëmbëlsira', amount: '180 g', imageUrl: productImageUrls['bifa-keks-oval-lemon-180g'], prices: [report('Emona Center Mitrovicë', 0.89, 1.59, '2026-12-24', 'https://www.fletushkat.online/sq/oferta/01MAA6W2SP08J5B6GDKM7WSQ21')] },
+  { id: 'ulker-potibor-cokokrem-229g', barcode: '8690504013402', name: 'Biskota Pötibör me krem çokollate', brand: 'Ülker', category: 'Ëmbëlsira', amount: '229 g', imageUrl: productImageUrls['ulker-potibor-cokokrem-229g'], prices: [report('Emona Center Mitrovicë', 0.99, 1.79, '2026-12-24', 'https://www.fletushkat.online/sq/oferta/01MAA6W2S2DMKDBV0VHT55WAG8')] },
+  { id: 'etc-pasta-500g', barcode: null, name: 'Makarona', brand: '', category: 'Ushqime', amount: '500 g', imageUrl: productImageUrls['etc-pasta-500g'], prices: [report('ETC Mitrovicë', 0.79, 0.99, '2026-12-24', 'https://www.harxhi.com/produkti/894ea899-1dd6-49a4-aef1-71339e38ddcb')] },
+  { id: 'etc-tea-800g', barcode: null, name: 'Çaj', brand: '', category: 'Pije', amount: '800 g', imageUrl: productImageUrls['etc-tea-800g'], prices: [report('ETC Mitrovicë', 6.59, 7.59, '2026-12-24', 'https://www.harxhi.com/produkti/a3ea8d53-035b-4646-a9d7-740b7f718a49')] },
+  { id: 'etc-salt-900g', barcode: null, name: 'Kripë', brand: '', category: 'Ushqime', amount: '900 g', imageUrl: productImageUrls['etc-salt-900g'], prices: [report('ETC Mitrovicë', 0.39, 0.55, '2026-12-24', 'https://www.harxhi.com/produkti/e109f7a5-245e-43f9-8708-71f0366b81b4')] },
+  { id: 'etc-cleaner-700ml', barcode: null, name: 'Detergjent pastrimi', brand: '', category: 'Pastrimi', amount: '700 ml', imageUrl: productImageUrls['etc-cleaner-700ml'], prices: [report('ETC Mitrovicë', 2.49, 3.79, '2026-12-24', 'https://www.harxhi.com/produkti/ed5e9945-49de-4981-90f7-5611296f56a6')] },
+  { id: 'etc-bathroom-cleaner-650ml', barcode: null, name: 'Detergjent për banjo', brand: '', category: 'Pastrimi', amount: '650 ml', imageUrl: productImageUrls['etc-bathroom-cleaner-650ml'], prices: [report('ETC Mitrovicë', 0.99, 1.19, '2026-12-24', 'https://www.harxhi.com/produkti/01609c94-7af1-4d7c-a08a-03a7e150ddc0')] },
+  { id: 'etc-chocolate-biscuits-170g', barcode: null, name: 'Biskota me çokollatë', brand: '', category: 'Ëmbëlsira', amount: '170 g', imageUrl: productImageUrls['etc-chocolate-biscuits-170g'], prices: [report('ETC Mitrovicë', 0.99, 1.29, '2026-12-24', 'https://www.harxhi.com/produkti/d6b6db1f-7aa2-4caa-85e4-11be541bf436')] },
+  { id: 'etc-napkins-28x28cm', barcode: null, name: 'Peceta tavoline', brand: '', category: 'Produkte shtëpiake', amount: '28 × 28 cm', imageUrl: productImageUrls['etc-napkins-28x28cm'], prices: [report('ETC Mitrovicë', 0.29, 0.39, '2026-12-24', 'https://www.harxhi.com/produkti/41d23c80-6050-4ed3-ac6c-1eaddbad9820')] },
+  { id: 'coffee', barcode: null, name: 'Makarona spirale', brand: 'Ibudget', category: 'Ushqime', amount: '400 g', imageUrl: productImageUrls.coffee, prices: [report('Interex Mitrovicë', 0.29, 0.69, '2026-12-24', 'https://fletushkat.online/sq/oferta/01MA2VGD2NMMYVMPVWPGA88R3S')] },
+  { id: 'detergent', barcode: null, name: 'Sprej për xhama', brand: 'Koral', category: 'Pastrimi', amount: '750 ml', imageUrl: productImageUrls.detergent, prices: [report('Meridian Express Mitrovicë', 0.89, 1.49, '2026-12-23', 'https://www.fletushkat.online/sq/oferta/01MA24ZV70XXP6710K6WHFNYFF')] },
+  { id: 'milk', barcode: null, name: 'Krahë pule', brand: 'Happy Chicken', category: 'Ushqime', amount: '1 kg', imageUrl: productImageUrls.milk, prices: [report('Meridian Express Mitrovicë', 2.49, 4.29, '2026-12-23', 'https://www.fletushkat.online/sq/oferta/01MA24H229TP6SR770ENNHSPA9')] },
+  { id: 'olive-oil', barcode: null, name: 'Letër kuzhine', brand: 'Paloma', category: 'Produkte shtëpiake', amount: '2 role', imageUrl: productImageUrls['olive-oil'], prices: [report('Meridian Express Mitrovicë', 0.69, 1.59, '2026-12-23', 'https://www.fletushkat.online/sq/oferta/01MA24ZV6PHE10Y5PB038C5MYG')] },
+  { id: 'pasta', barcode: null, name: 'Nuggets pule', brand: 'Fresh Farm', category: 'Ushqime', amount: '460 g', imageUrl: productImageUrls.pasta, prices: [report('Emona Center Mitrovicë', 0.99, 2.09, '2026-12-24', 'https://www.fletushkat.online/sq/oferta/01MA2Y9X8BTMRDK15VGTFKJEGN')] },
+  { id: 'shampoo', barcode: null, name: 'Çipsa', brand: 'Crunchips', category: 'Ushqime', amount: '130 g', imageUrl: productImageUrls.shampoo, prices: [report('Meridian Express Mitrovicë', 0.79, 1.39, '2026-12-23', 'https://fletushkat.online/en/oferta/01MA256R7780HYRB7YW9XWSW3G')] },
+];
+
+export function getVerifiedOffers(now = Date.now()): Product[] {
+  return verifiedOffers.map((product) => ({
+    ...product,
+    prices: product.prices.filter((price) => !price.validUntil || new Date(`${price.validUntil}T23:59:59`).getTime() >= now),
+  }));
+}

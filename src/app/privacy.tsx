@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { useLanguage } from '../context/language';
-import { palette, spacing } from '../design/tokens';
+import { useTheme } from '../context/theme';
+import { spacing, type Palette } from '../design/tokens';
 
 const sections = [
   {
     sq: 'Çfarë të dhënash përdorim',
     en: 'What information we use',
-    bodySq: 'Për llogarinë përdoret adresa e emailit. Lista e produkteve të ruajtura dhe zgjedhja e gjuhës ruhen në pajisje. Kur dërgon raport çmimi, marrim produktin, marketin, çmimin, kohën e raportimit, vendndodhjen GPS dhe fotografinë që zgjedh të bashkëngjitësh.',
-    bodyEn: 'Your account uses your email address. Saved products and language choice are stored on your device. When you submit a price report, we receive the product, store, price, report time, GPS location, and the photo you choose to attach.',
+    bodySq: 'Për llogarinë përdoret adresa e emailit. Lista e produkteve të ruajtura, zgjedhja e gjuhës dhe pamja ruhen në pajisje. Kur dërgon raport çmimi, marrim produktin, marketin, çmimin, kohën e raportimit, vendndodhjen GPS dhe fotografinë që zgjedh të bashkëngjitësh.',
+    bodyEn: 'Your account uses your email address. Saved products, language, and appearance choices are stored on your device. When you submit a price report, we receive the product, store, price, report time, GPS location, and the photo you choose to attach.',
   },
   {
     sq: 'Kamera dhe vendndodhja',
@@ -40,6 +42,8 @@ const sections = [
 
 export default function PrivacyScreen() {
   const { language, t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -68,7 +72,7 @@ export default function PrivacyScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { padding: spacing.page, paddingBottom: 42 },
   back: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 7, marginBottom: 20, paddingVertical: 6 },
@@ -83,4 +87,4 @@ const styles = StyleSheet.create({
   heading: { color: palette.ink, fontSize: 13, lineHeight: 19, fontWeight: '900' },
   body: { color: palette.muted, fontSize: 11, lineHeight: 18, marginTop: 7 },
   footer: { color: palette.muted, fontSize: 10, textAlign: 'center', marginTop: 24 },
-});
+}); }

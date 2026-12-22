@@ -1,8 +1,9 @@
 import { Image } from 'expo-image';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { palette } from '../design/tokens';
+import { useTheme } from '../context/theme';
+import { type Palette } from '../design/tokens';
 import { useLanguage } from '../context/language';
 
 type ProductPhotoProps = {
@@ -13,6 +14,8 @@ type ProductPhotoProps = {
 
 export function ProductPhoto({ imageUrl, label, variant = 'card' }: ProductPhotoProps) {
   const { t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [imageFailed, setImageFailed] = useState(false);
   const canShowImage = Boolean(imageUrl) && !imageFailed;
 
@@ -43,7 +46,7 @@ export function ProductPhoto({ imageUrl, label, variant = 'card' }: ProductPhoto
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   frame: {
     overflow: 'hidden',
     backgroundColor: palette.soft,
@@ -53,18 +56,18 @@ const styles = StyleSheet.create({
   },
   card: { height: 142, width: '100%', marginBottom: 12, borderRadius: 17 },
   detail: { height: 260, width: '100%', marginBottom: 20, borderRadius: 25, backgroundColor: '#FFFFFF' },
-  small: { width: 58, height: 58, borderRadius: 15, flexShrink: 0, backgroundColor: '#F4F6F1' },
+  small: { width: 58, height: 58, borderRadius: 15, flexShrink: 0, backgroundColor: palette.soft },
   image: { width: '100%', height: '100%' },
   empty: { alignItems: 'center', justifyContent: 'center', padding: 12, width: '100%', height: '100%' },
   photoMark: {
     width: 48,
     height: 48,
     borderWidth: 1,
-    borderColor: '#D8E1D5',
+    borderColor: palette.line,
     borderRadius: 17,
     backgroundColor: '#FFFFFF',
     alignItems: 'center',
     justifyContent: 'center',
   },
   photoLens: { width: 17, height: 17, borderWidth: 2, borderColor: palette.leaf, borderRadius: 9 },
-});
+}); }

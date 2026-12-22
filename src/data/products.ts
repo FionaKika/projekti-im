@@ -2,6 +2,7 @@ export type StorePrice = {
   store: string;
   area: string;
   price: number;
+  regularPrice?: number;
   distanceKm?: number;
   updated: string;
   validUntil?: string;

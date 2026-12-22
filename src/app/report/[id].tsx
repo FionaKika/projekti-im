@@ -4,7 +4,7 @@ import { Image } from 'expo-image';
 import * as Location from 'expo-location';
 import { router, useLocalSearchParams } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   Pressable,
@@ -17,11 +17,14 @@ import {
 
 import { useProducts } from '../../context/products';
 import { ProductPhoto } from '../../components/product-photo';
-import { palette, spacing } from '../../design/tokens';
+import { spacing, type Palette } from '../../design/tokens';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
 import { useLanguage } from '../../context/language';
+import { useTheme } from '../../context/theme';
 
 export default function ReportPriceScreen() {
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const { id } = useLocalSearchParams<{ id: string }>();
   const { products, loading, error } = useProducts();
   const { t } = useLanguage();
@@ -249,7 +252,7 @@ export default function ReportPriceScreen() {
           onChangeText={setPrice}
           keyboardType="decimal-pad"
           placeholder="0.00"
-          placeholderTextColor="#A0AAA2"
+        placeholderTextColor={palette.muted}
           style={styles.priceInput}
         />
       </View>
@@ -259,7 +262,7 @@ export default function ReportPriceScreen() {
         value={store}
         onChangeText={setStore}
         placeholder={t('p.sh. Viva Fresh', 'e.g. Viva Fresh')}
-        placeholderTextColor="#A0AAA2"
+          placeholderTextColor={palette.muted}
         style={styles.textInput}
       />
 
@@ -373,7 +376,7 @@ export default function ReportPriceScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: {
     flex: 1,
     backgroundColor: palette.canvas,
@@ -502,7 +505,7 @@ const styles = StyleSheet.create({
     height: 220,
     overflow: 'hidden',
     borderRadius: 16,
-    backgroundColor: '#13221A',
+    backgroundColor: palette.night,
   },
   camera: {
     flex: 1,
@@ -541,7 +544,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 6,
     borderRadius: 9,
-    backgroundColor: '#FFFFFFE8',
+    backgroundColor: palette.surfaceRaised,
   },
   removeText: {
     color: palette.ink,
@@ -581,8 +584,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   message: {
-    color: palette.forest,
-    backgroundColor: '#E7F2D5',
+    color: palette.success,
+    backgroundColor: palette.soft,
     padding: 11,
     borderRadius: 12,
     fontSize: 11,
@@ -591,14 +594,14 @@ const styles = StyleSheet.create({
   },
   error: {
     color: palette.danger,
-    backgroundColor: '#FCEAE6',
+    backgroundColor: palette.peach,
   },
   submit: {
     alignItems: 'center',
     justifyContent: 'center',
     height: 51,
     borderRadius: 15,
-    backgroundColor: palette.forest,
+    backgroundColor: palette.accent,
     marginTop: 16,
   },
   submitDisabled: {
@@ -620,4 +623,4 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-});
+}); }

@@ -1,17 +1,21 @@
 import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useMemo } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ProductCard } from '../../components/product-card';
 import { useProducts } from '../../context/products';
-import { palette, spacing } from '../../design/tokens';
+import { spacing, type Palette } from '../../design/tokens';
 import { useSesioni } from '../../lib/sesioni';
 import { useLanguage } from '../../context/language';
+import { useTheme } from '../../context/theme';
 
 export default function HomeScreen() {
   const { products, loading, error } = useProducts();
   const { perdoruesi } = useSesioni();
   const { t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -57,9 +61,9 @@ export default function HomeScreen() {
           <Text style={styles.heroText}>{t('Kontrollo çmimet e raportuara dhe të miratuara para se të shkosh në market.', 'Check reported and approved prices before you go shopping.')}</Text>
           <Link href="/(tabs)/scan" asChild>
             <Pressable style={styles.heroButton} accessibilityRole="button">
-              <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={19} />
+              <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.accentInk} size={19} />
               <Text style={styles.heroButtonText}>{t('Skano barkodin', 'Scan a barcode')}</Text>
-              <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.forest} size={16} />
+              <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.accentInk} size={16} />
             </Pressable>
           </Link>
         </View>
@@ -126,12 +130,12 @@ export default function HomeScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { paddingHorizontal: spacing.page, paddingTop: 14, paddingBottom: 32 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 },
   brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  brandIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: palette.forest, alignItems: 'center', justifyContent: 'center' },
+  brandIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center' },
   brand: { color: palette.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.8 },
   brandDot: { color: palette.leaf },
   locationRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
@@ -141,19 +145,19 @@ const styles = StyleSheet.create({
   searchBox: { height: 58, borderRadius: 19, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 9, marginBottom: 16 },
   searchIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   searchPlaceholder: { color: palette.muted, fontSize: 12, flex: 1 },
-  scanShortcut: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#F5F7F1', alignItems: 'center', justifyContent: 'center' },
-  hero: { overflow: 'hidden', position: 'relative', borderRadius: 27, backgroundColor: palette.forest, padding: 21, minHeight: 251, marginBottom: 25 },
+  scanShortcut: { width: 40, height: 40, borderRadius: 14, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
+  hero: { overflow: 'hidden', position: 'relative', borderRadius: 27, backgroundColor: palette.night, padding: 21, minHeight: 251, marginBottom: 25, borderWidth: 1, borderColor: palette.line },
   heroContent: { zIndex: 1 },
-  heroOrbOuter: { position: 'absolute', right: -66, bottom: -88, width: 235, height: 235, borderRadius: 120, borderWidth: 1, borderColor: '#FFFFFF1D' },
-  heroOrbInner: { position: 'absolute', right: -27, bottom: -49, width: 156, height: 156, borderRadius: 80, borderWidth: 1, borderColor: '#FFFFFF1D' },
+  heroOrbOuter: { position: 'absolute', right: -66, bottom: -88, width: 235, height: 235, borderRadius: 120, borderWidth: 1, borderColor: palette.line },
+  heroOrbInner: { position: 'absolute', right: -27, bottom: -49, width: 156, height: 156, borderRadius: 80, borderWidth: 1, borderColor: palette.line },
   heroSparkle: { position: 'absolute', top: 24, right: 23, opacity: 0.85 },
-  trustBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF14', borderRadius: 18, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 14 },
+  trustBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: palette.surfaceRaised, borderRadius: 18, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 14 },
   trustDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.lime },
-  eyebrow: { color: '#E0ECCF', fontSize: 8, letterSpacing: 0.85, fontWeight: '800' },
-  heroTitle: { color: palette.white, fontSize: 29, lineHeight: 35, fontWeight: '900', letterSpacing: -0.8, maxWidth: 280 },
-  heroText: { color: '#D1DDD4', fontSize: 12, lineHeight: 18, marginTop: 7, maxWidth: 290 },
-  heroButton: { height: 45, marginTop: 18, backgroundColor: palette.lime, borderRadius: 14, paddingHorizontal: 14, alignItems: 'center', flexDirection: 'row', alignSelf: 'flex-start', gap: 9 },
-  heroButtonText: { color: palette.forest, fontWeight: '800', fontSize: 11 },
+  eyebrow: { color: palette.leaf, fontSize: 8, letterSpacing: 0.85, fontWeight: '800' },
+  heroTitle: { color: palette.ink, fontSize: 29, lineHeight: 35, fontWeight: '900', letterSpacing: -0.8, maxWidth: 280 },
+  heroText: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 7, maxWidth: 290 },
+  heroButton: { height: 45, marginTop: 18, backgroundColor: palette.accent, borderRadius: 14, paddingHorizontal: 14, alignItems: 'center', flexDirection: 'row', alignSelf: 'flex-start', gap: 9 },
+  heroButtonText: { color: palette.accentInk, fontWeight: '800', fontSize: 11 },
   sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 12 },
   sectionTitleWrap: { flex: 1 },
   sectionTitle: { color: palette.ink, fontSize: 18, fontWeight: '900', letterSpacing: -0.3 },
@@ -170,12 +174,12 @@ const styles = StyleSheet.create({
   emptyCopy: { flex: 1 },
   emptyTitle: { color: palette.ink, fontWeight: '800', fontSize: 12 },
   emptyText: { color: palette.muted, fontSize: 10, lineHeight: 15, marginTop: 3 },
-  contributeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EAF0E7', borderRadius: 19, marginTop: 18, padding: 14 },
+  contributeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: palette.soft, borderRadius: 19, marginTop: 18, padding: 14, borderWidth: 1, borderColor: palette.line },
   contributeIcon: { width: 39, height: 39, borderRadius: 14, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' },
   contributeCopy: { flex: 1 },
   contributeTitle: { color: palette.ink, fontWeight: '800', fontSize: 12 },
   contributeText: { color: palette.muted, fontSize: 10, lineHeight: 15, marginTop: 3 },
-  contributeArrow: { width: 31, height: 31, borderRadius: 11, backgroundColor: '#FFFFFFA8', alignItems: 'center', justifyContent: 'center' },
+  contributeArrow: { width: 31, height: 31, borderRadius: 11, backgroundColor: palette.surfaceRaised, alignItems: 'center', justifyContent: 'center' },
   trustNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 15 },
   disclaimer: { color: palette.muted, fontSize: 9 },
-});
+}); }

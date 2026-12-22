@@ -1,12 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { palette } from '../design/tokens';
+import { ThemePicker } from '../components/theme-picker';
+import { useTheme } from '../context/theme';
+import { type Palette } from '../design/tokens';
 import { hyr, krijoLlogari } from '../lib/sesioni';
 import { useLanguage } from '../context/language';
 
 export default function Hyrja() {
   const { language, setLanguage, t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const [email, setEmail] = useState('');
   const [fjalekalimi, setFjalekalimi] = useState('');
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
@@ -47,6 +51,7 @@ export default function Hyrja() {
           <Text style={[styles.languageText, language === 'en' && styles.languageTextActive]}>English</Text>
         </Pressable>
       </View>
+      <ThemePicker compact />
       <View style={styles.brandMark}><Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text></View>
       <Text style={styles.kicker}>{t('MIRË SE ERDHE', 'WELCOME')}</Text>
       <Text style={styles.title}>{t('Krahaso më me siguri.', 'Compare with confidence.')}</Text>
@@ -95,10 +100,10 @@ export default function Hyrja() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 25, paddingVertical: 34 },
-  languageRow: { alignSelf: 'flex-end', flexDirection: 'row', gap: 4, padding: 3, borderRadius: 12, backgroundColor: '#E9EEE6', marginBottom: 13 },
+  languageRow: { alignSelf: 'flex-end', flexDirection: 'row', gap: 4, padding: 3, borderRadius: 12, backgroundColor: palette.soft, marginBottom: 13 },
   languageButton: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 9 },
   languageButtonActive: { backgroundColor: palette.white },
   languageText: { color: palette.muted, fontSize: 10, fontWeight: '700' },
@@ -114,8 +119,8 @@ const styles = StyleSheet.create({
   input: { minHeight: 51, paddingHorizontal: 14, fontSize: 13, borderRadius: 15, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.canvas, color: palette.ink },
   passwordLabel: { marginTop: 16 },
   error: { color: palette.danger, fontSize: 11, lineHeight: 17, marginTop: 12 },
-  success: { color: palette.forest, fontSize: 11, lineHeight: 17, marginTop: 12 },
-  primaryButton: { minHeight: 51, borderRadius: 16, backgroundColor: palette.forest, alignItems: 'center', justifyContent: 'center', marginTop: 19 },
+  success: { color: palette.success, fontSize: 11, lineHeight: 17, marginTop: 12 },
+  primaryButton: { minHeight: 51, borderRadius: 16, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center', marginTop: 19 },
   primaryText: { color: palette.white, fontWeight: '800', fontSize: 13 },
   secondaryButton: { minHeight: 47, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
   secondaryText: { color: palette.forest, fontWeight: '700', fontSize: 12 },
@@ -123,4 +128,4 @@ const styles = StyleSheet.create({
   privacy: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 4, marginTop: 18 },
   privacyMark: { color: palette.forest, fontSize: 13, fontWeight: '900' },
   privacyText: { flex: 1, color: palette.muted, fontSize: 10, lineHeight: 16 },
-});
+}); }

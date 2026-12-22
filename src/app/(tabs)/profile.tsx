@@ -1,17 +1,22 @@
 import { Link } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
+import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ButoniDil } from '../../components/ButoniDil';
+import { ThemePicker } from '../../components/theme-picker';
 import { useSavedProducts } from '../../context/saved-products';
-import { palette, spacing } from '../../design/tokens';
+import { spacing, type Palette } from '../../design/tokens';
 import { useSesioni } from '../../lib/sesioni';
 import { useLanguage } from '../../context/language';
+import { useTheme } from '../../context/theme';
 
 export default function ProfileScreen() {
   const { perdoruesi } = useSesioni();
   const { savedIds } = useSavedProducts();
   const { language, setLanguage, t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const initial = perdoruesi?.email?.[0]?.toUpperCase() ?? 'P';
 
   return (
@@ -69,6 +74,8 @@ export default function ProfileScreen() {
         </Pressable>
       </View>
 
+      <ThemePicker />
+
       <Text style={styles.sectionHeading}>{t('Privatësia', 'Privacy')}</Text>
       <Link href="/privacy" asChild>
         <Pressable style={styles.privacyCard} accessibilityRole="button">
@@ -87,7 +94,7 @@ export default function ProfileScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { padding: spacing.page, paddingTop: 23, paddingBottom: 36 },
   kicker: { color: palette.leaf, fontSize: 9, letterSpacing: 1.6, fontWeight: '900' },
@@ -96,7 +103,7 @@ const styles = StyleSheet.create({
   subtitle: { color: palette.muted, fontSize: 12, marginTop: 4 },
   profileCard: { flexDirection: 'row', alignItems: 'center', padding: 16, backgroundColor: palette.white, borderRadius: 22, borderWidth: 1, borderColor: palette.line },
   avatar: { width: 50, height: 50, borderRadius: 18, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' },
-  avatarText: { color: palette.forest, fontSize: 19, fontWeight: '800' },
+  avatarText: { color: palette.successInk, fontSize: 19, fontWeight: '800' },
   profileCopy: { marginLeft: 12, flex: 1 },
   profileName: { color: palette.ink, fontWeight: '800', fontSize: 13 },
   profileHint: { color: palette.muted, fontSize: 11, marginTop: 4 },
@@ -116,11 +123,11 @@ const styles = StyleSheet.create({
   menuTitle: { color: palette.ink, fontSize: 12, fontWeight: '800' },
   menuHint: { color: palette.muted, fontSize: 10, lineHeight: 15, marginTop: 3 },
   savedCount: { color: palette.forest, fontSize: 13, fontWeight: '800', marginRight: 4 },
-  privacyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, padding: 15, backgroundColor: '#EAF0E7', borderRadius: 19 },
+  privacyCard: { flexDirection: 'row', alignItems: 'flex-start', gap: 11, padding: 15, backgroundColor: palette.soft, borderRadius: 19, borderWidth: 1, borderColor: palette.line },
   privacyIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' },
   privacyCopy: { flex: 1 },
   privacyTitle: { color: palette.ink, fontSize: 12, fontWeight: '800' },
   privacyText: { color: palette.muted, fontSize: 10, lineHeight: 16, marginTop: 4 },
   privacyLink: { color: palette.forest, fontSize: 10, fontWeight: '800', marginTop: 8 },
   version: { color: palette.muted, fontSize: 10, textAlign: 'center', marginTop: 25 },
-});
+}); }

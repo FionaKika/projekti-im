@@ -1,11 +1,15 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
 import { dil } from "@/lib/sesioni";
 import { useLanguage } from "@/context/language";
+import { useTheme } from "@/context/theme";
+import { type Palette } from "@/design/tokens";
 
 export function ButoniDil() {
   const [duke, setDuke] = useState(false);
   const { t } = useLanguage();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
 
   async function dalja() {
     setDuke(true);
@@ -25,7 +29,7 @@ export function ButoniDil() {
   );
 }
 
-const styles = StyleSheet.create({
-  butoni: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: 10, backgroundColor: "#EEF1E8" },
-  teksti: { color: "#1B4732", fontWeight: "800", fontSize: 12 },
-});
+function createStyles(palette: Palette) { return StyleSheet.create({
+  butoni: { paddingHorizontal: 9, paddingVertical: 7, borderRadius: 10, backgroundColor: palette.soft },
+  teksti: { color: palette.forest, fontWeight: "800", fontSize: 12 },
+}); }

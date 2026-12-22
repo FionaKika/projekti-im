@@ -5,14 +5,17 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 
 import { ProductCard } from '../../components/product-card';
 import { useProducts } from '../../context/products';
-import { palette, spacing } from '../../design/tokens';
+import { spacing, type Palette } from '../../design/tokens';
 import { useLanguage } from '../../context/language';
+import { useTheme } from '../../context/theme';
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Të gjitha');
   const { t, categoryName } = useLanguage();
   const { products: catalog, loading, error } = useProducts();
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
   const categories = useMemo(() => {
     const order = ['Ushqime', 'Ëmbëlsira', 'Pije', 'Bulmet', 'Pastrimi', 'Kujdes personal'];
     const available = [...new Set(catalog.map((product) => product.category))];
@@ -81,7 +84,7 @@ export default function SearchScreen() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
   content: { padding: spacing.page, paddingTop: 23, paddingBottom: 34 },
   kicker: { color: palette.leaf, fontSize: 9, letterSpacing: 1.6, fontWeight: '900' },
@@ -92,7 +95,7 @@ const styles = StyleSheet.create({
   scanButton: { width: 40, height: 40, borderRadius: 14, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   chips: { gap: 8, paddingTop: 14, paddingBottom: 18 },
   chip: { borderRadius: 18, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 9 },
-  chipActive: { backgroundColor: palette.forest, borderColor: palette.forest },
+  chipActive: { backgroundColor: palette.accent, borderColor: palette.accent },
   chipText: { color: palette.muted, fontSize: 11, fontWeight: '700' },
   chipTextActive: { color: palette.white },
   resultsHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 13 },
@@ -105,4 +108,4 @@ const styles = StyleSheet.create({
   emptyTitle: { color: palette.ink, fontSize: 15, fontWeight: '800', textAlign: 'center' },
   emptyText: { color: palette.muted, fontSize: 11, lineHeight: 17, textAlign: 'center', marginTop: 5 },
   disclaimer: { color: palette.muted, fontSize: 9, textAlign: 'center', marginTop: 15 },
-});
+}); }

@@ -1,8 +1,10 @@
 import { Tabs } from 'expo-router';
 import { SymbolView } from 'expo-symbols';
-import { StyleSheet, View } from 'react-native';
+import { useMemo } from 'react';
+import { StyleSheet, View, type ColorValue } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { palette } from '../../design/tokens';
+import { useTheme } from '../../context/theme';
+import { type Palette } from '../../design/tokens';
 import { useLanguage } from '../../context/language';
 
 const icons = {
@@ -16,47 +18,72 @@ const icons = {
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
   const { t } = useLanguage();
-  const tabBarLift = 8;
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
 
   return (
     <Tabs screenOptions={{
       headerShown: false,
-      tabBarActiveTintColor: palette.forest,
+      tabBarActiveTintColor: palette.accent,
       tabBarInactiveTintColor: palette.muted,
       tabBarStyle: {
-        backgroundColor: palette.white,
-        borderTopColor: palette.line,
-        borderTopWidth: 1,
-        height: 56 + insets.bottom + tabBarLift,
+        backgroundColor: palette.surfaceRaised,
+        borderTopColor: 'transparent',
+        borderTopWidth: 0,
+        borderRadius: 25,
+        borderWidth: 1,
+        borderColor: palette.line,
+        marginHorizontal: 12,
+        marginBottom: Math.max(insets.bottom, 8),
+        height: 66,
         paddingTop: 5,
-        paddingBottom: insets.bottom + tabBarLift,
-        elevation: 8,
-        shadowColor: '#17251C',
-        shadowOpacity: 0.06,
-        shadowRadius: 12,
-        shadowOffset: { width: 0, height: -4 },
+        paddingBottom: 5,
+        elevation: 14,
+        shadowColor: '#000000',
+        shadowOpacity: 0.24,
+        shadowRadius: 18,
+        shadowOffset: { width: 0, height: 7 },
       },
-      tabBarLabelStyle: { fontSize: 9, fontWeight: '700' },
+      tabBarLabelStyle: { fontSize: 9, fontWeight: '700', marginTop: 1 },
     }}>
-      <Tabs.Screen name="index" options={{ title: t('Kryefaqja', 'Home'), tabBarIcon: ({ color }) => <SymbolView name={icons.index} tintColor={color} size={21} /> }} />
-      <Tabs.Screen name="search" options={{ title: t('Kërko', 'Search'), tabBarIcon: ({ color }) => <SymbolView name={icons.search} tintColor={color} size={21} /> }} />
-      <Tabs.Screen name="scan" options={{ title: t('Skano', 'Scan'), tabBarIcon: () => <View style={styles.scanIcon}><SymbolView name={icons.scan} tintColor={palette.white} size={22} /></View> }} />
-      <Tabs.Screen name="saved" options={{ title: t('Të ruajtura', 'Saved'), tabBarIcon: ({ color }) => <SymbolView name={icons.saved} tintColor={color} size={20} /> }} />
-      <Tabs.Screen name="profile" options={{ title: t('Profili', 'Profile'), tabBarIcon: ({ color }) => <SymbolView name={icons.profile} tintColor={color} size={21} /> }} />
+      <Tabs.Screen name="index" options={{ title: t('Kryefaqja', 'Home'), tabBarIcon: tabIcon(icons.index, palette, styles) }} />
+      <Tabs.Screen name="search" options={{ title: t('Kërko', 'Search'), tabBarIcon: tabIcon(icons.search, palette, styles) }} />
+      <Tabs.Screen name="scan" options={{ title: t('Skano', 'Scan'), tabBarIcon: () => <View style={styles.scanIcon}><SymbolView name={icons.scan} tintColor={palette.accentInk} size={22} /></View> }} />
+      <Tabs.Screen name="saved" options={{ title: t('Të ruajtura', 'Saved'), tabBarIcon: tabIcon(icons.saved, palette, styles) }} />
+      <Tabs.Screen name="profile" options={{ title: t('Profili', 'Profile'), tabBarIcon: tabIcon(icons.profile, palette, styles) }} />
     </Tabs>
   );
 }
 
-const styles = StyleSheet.create({
-  scanIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 15,
-    backgroundColor: palette.forest,
+function tabIcon(name: (typeof icons)[keyof typeof icons], palette: Palette, styles: ReturnType<typeof createStyles>) {
+  return function TabIcon({ color, focused }: { color: ColorValue | null; focused: boolean }) {
+    return (
+      <View style={[styles.iconPill, focused && styles.iconPillActive]}>
+        <SymbolView name={name} tintColor={focused ? palette.accentInk : color} size={20} />
+      </View>
+    );
+  };
+}
+
+function createStyles(palette: Palette) { return StyleSheet.create({
+  iconPill: {
+    width: 40,
+    height: 31,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    marginTop: -8,
-    borderWidth: 3,
-    borderColor: palette.white,
   },
-});
+  iconPillActive: { backgroundColor: palette.accent },
+  scanIcon: {
+    width: 48,
+    height: 48,
+    borderRadius: 18,
+    backgroundColor: palette.accent,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginTop: -13,
+    borderWidth: 4,
+    borderColor: palette.surfaceRaised,
+    elevation: 5,
+  },
+}); }

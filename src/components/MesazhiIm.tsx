@@ -1,6 +1,12 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { useMemo } from 'react';
+import { useTheme } from '../context/theme';
+import { type Palette } from '../design/tokens';
 
 export default function MesazhiIm() {
+  const { palette } = useTheme();
+  const styles = useMemo(() => createStyles(palette), [palette]);
+
   return (
     <View style={styles.container}>
       <Text style={styles.text}>
@@ -10,16 +16,16 @@ export default function MesazhiIm() {
   );
 }
 
-const styles = StyleSheet.create({
+function createStyles(palette: Palette) { return StyleSheet.create({
   container: {
-    backgroundColor: '#687B62',
+    backgroundColor: palette.night,
     padding: 16,
     borderRadius: 16,
     marginTop: 16,
   },
   text: {
-    color: '#FFFFFF',
+    color: palette.ink,
     fontSize: 18,
     fontWeight: 'bold',
   },
-});
+}); }
