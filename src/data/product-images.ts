@@ -30,3 +30,57 @@ export const productImageUrls: Record<string, string> = {
   pasta: 'https://fletushkat.online/storage/flyers/449/offers/010/40077-1024.webp',
   shampoo: 'https://fletushkat.online/storage/flyers/472/offers/007/39673-320.webp',
 };
+
+const productImageUrlsByBarcode: Record<string, string> = {
+  '3905462990111': productImageUrls['naimi-pete-pite-500g'],
+  '8600114000020': productImageUrls['jaffa-munchmallow-classic-105g'],
+  '8600462020954': productImageUrls['banini-trik-mix-300g'],
+  '7622210442789': productImageUrls['sour-patch-kids-80g'],
+  '8700216307734': productImageUrls['head-shoulders-menthol-fresh-250ml'],
+  '8690572412282': productImageUrls['perwoll-color-1l'],
+  '8690572412275': productImageUrls['perwoll-black-1l'],
+  '8700216724074': productImageUrls['lenor-spring-awakening-1491ml'],
+  '8718951291010': productImageUrls['colgate-maxfresh-cool-mint-100ml'],
+  '3858882210102': productImageUrls['zvijezda-margarine-250g'],
+  '3905350811009': productImageUrls['vipa-maxi-sweet-spice-115g'],
+  '3905350810989': productImageUrls['vipa-maxi-chilli-lime-115g'],
+  '8006380213803': productImageUrls['novi-hazelnut-chocolate-110g'],
+  '3870114001708': productImageUrls['ovako-perfetta-chicken-pate-95g'],
+  '6154000325695': productImageUrls['golden-phoenix-fries-1kg'],
+  '8690562041928': productImageUrls['bifa-keks-oval-lemon-180g'],
+  '8690504013402': productImageUrls['ulker-potibor-cokokrem-229g'],
+};
+
+const productImageUrlsByIdentity: Record<string, string> = {
+  'makarona||500 g': productImageUrls['etc-pasta-500g'],
+  'çaj||800 g': productImageUrls['etc-tea-800g'],
+  'kripë||900 g': productImageUrls['etc-salt-900g'],
+  'detergjent pastrimi||700 ml': productImageUrls['etc-cleaner-700ml'],
+  'detergjent për banjo||650 ml': productImageUrls['etc-bathroom-cleaner-650ml'],
+  'biskota me çokollatë||170 g': productImageUrls['etc-chocolate-biscuits-170g'],
+  'peceta tavoline||28 × 28 cm': productImageUrls['etc-napkins-28x28cm'],
+  'makarona spirale|ibudget|400 g': productImageUrls.coffee,
+  'sprej për xhama|koral|750 ml': productImageUrls.detergent,
+  'krahë pule|happy chicken|1 kg': productImageUrls.milk,
+  'letër kuzhine|paloma|2 role': productImageUrls['olive-oil'],
+  'nuggets pule|fresh farm|460 g': productImageUrls.pasta,
+  'çipsa|crunchips|130 g': productImageUrls.shampoo,
+};
+
+function normalizeIdentityPart(value: string | null | undefined) {
+  return value?.trim().toLocaleLowerCase('sq-AL').replace(/\s+/g, ' ') ?? '';
+}
+
+export function getProductImageUrl(product: {
+  id: string;
+  barcode: string | null;
+  name: string;
+  brand: string;
+  amount: string;
+}): string | null {
+  const identity = [product.name, product.brand, product.amount].map(normalizeIdentityPart).join('|');
+  return productImageUrls[product.id]
+    ?? (product.barcode ? productImageUrlsByBarcode[product.barcode] : undefined)
+    ?? productImageUrlsByIdentity[identity]
+    ?? null;
+}

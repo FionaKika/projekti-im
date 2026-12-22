@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import type { Product, StorePrice } from '../data/products';
-import { productImageUrls } from '../data/product-images';
+import { getProductImageUrl } from '../data/product-images';
 import { publishedRegularPrices } from '../data/published-regular-prices';
 import { getVerifiedOffers, verifiedOffers } from '../data/verified-offers';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
@@ -134,7 +134,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       }
 
       setProducts(productRows.map((row) => {
-        const imageUrl = row.image_url?.trim() || productImageUrls[row.id];
+        const imageUrl = row.image_url?.trim() || getProductImageUrl(row);
         return {
           id: row.id,
           barcode: row.barcode,

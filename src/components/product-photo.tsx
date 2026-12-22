@@ -16,8 +16,8 @@ export function ProductPhoto({ imageUrl, label, variant = 'card' }: ProductPhoto
   const { t } = useLanguage();
   const { palette } = useTheme();
   const styles = useMemo(() => createStyles(palette), [palette]);
-  const [imageFailed, setImageFailed] = useState(false);
-  const canShowImage = Boolean(imageUrl) && !imageFailed;
+  const [failedUrl, setFailedUrl] = useState<string | null>(null);
+  const canShowImage = Boolean(imageUrl) && failedUrl !== imageUrl;
 
   return (
     <View
@@ -33,7 +33,7 @@ export function ProductPhoto({ imageUrl, label, variant = 'card' }: ProductPhoto
           cachePolicy="disk"
           accessibilityLabel={label}
           style={styles.image}
-          onError={() => setImageFailed(true)}
+          onError={() => setFailedUrl(imageUrl)}
         />
       ) : (
         <View style={styles.empty}>
