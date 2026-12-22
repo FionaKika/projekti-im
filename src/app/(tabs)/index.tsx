@@ -14,11 +14,16 @@ export default function HomeScreen() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.header}>
-        <View>
-          <Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text>
-          <View style={styles.locationRow}>
-            <SymbolView name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }} tintColor={palette.leaf} size={14} />
-            <Text style={styles.location}>Mitrovicë, Kosovë</Text>
+        <View style={styles.brandLockup}>
+          <View style={styles.brandIcon}>
+            <SymbolView name={{ ios: 'basket.fill', android: 'shopping_basket', web: 'shopping_basket' }} tintColor={palette.white} size={20} />
+          </View>
+          <View>
+            <Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text>
+            <View style={styles.locationRow}>
+              <SymbolView name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }} tintColor={palette.leaf} size={13} />
+              <Text style={styles.location}>Mitrovicë, Kosovë</Text>
+            </View>
           </View>
         </View>
         <Link href="/(tabs)/profile" asChild>
@@ -30,9 +35,13 @@ export default function HomeScreen() {
 
       <Link href="/(tabs)/search" asChild>
         <Pressable style={styles.searchBox} accessibilityRole="button">
-          <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={palette.muted} size={18} />
+          <View style={styles.searchIcon}>
+            <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={palette.forest} size={18} />
+          </View>
           <Text style={styles.searchPlaceholder}>Kërko produkt, markë ose barkod</Text>
-          <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={20} />
+          <View style={styles.scanShortcut}>
+            <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={19} />
+          </View>
         </Pressable>
       </Link>
 
@@ -52,7 +61,11 @@ export default function HomeScreen() {
             </Pressable>
           </Link>
         </View>
-        <View pointerEvents="none" style={styles.heroOrnament} />
+        <View pointerEvents="none" style={styles.heroOrbOuter} />
+        <View pointerEvents="none" style={styles.heroOrbInner} />
+        <View pointerEvents="none" style={styles.heroSparkle}>
+          <SymbolView name={{ ios: 'sparkle', android: 'auto_awesome', web: 'auto_awesome' }} tintColor={palette.lime} size={21} />
+        </View>
       </View>
 
       <View style={styles.sectionHeader}>
@@ -97,57 +110,70 @@ export default function HomeScreen() {
             <Text style={styles.contributeTitle}>Ndihmo me një çmim</Text>
             <Text style={styles.contributeText}>Raporto çmimin që sheh në market.</Text>
           </View>
-          <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.forest} size={16} />
+          <View style={styles.contributeArrow}>
+            <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.forest} size={15} />
+          </View>
         </Pressable>
       </Link>
 
-      <Text style={styles.disclaimer}>Çmimet bëhen publike pasi të verifikohen.</Text>
+      <View style={styles.trustNote}>
+        <SymbolView name={{ ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' }} tintColor={palette.leaf} size={16} />
+        <Text style={styles.disclaimer}>Çmimet bëhen publike pasi të verifikohen.</Text>
+      </View>
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   page: { flex: 1, backgroundColor: palette.canvas },
-  content: { paddingHorizontal: spacing.page, paddingTop: 14, paddingBottom: 30 },
-  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 18 },
-  brand: { color: palette.ink, fontSize: 29, fontWeight: '800', letterSpacing: -1.2 },
+  content: { paddingHorizontal: spacing.page, paddingTop: 14, paddingBottom: 32 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 17 },
+  brandLockup: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  brandIcon: { width: 42, height: 42, borderRadius: 15, backgroundColor: palette.forest, alignItems: 'center', justifyContent: 'center' },
+  brand: { color: palette.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.8 },
   brandDot: { color: palette.leaf },
-  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
-  location: { color: palette.muted, fontSize: 12, fontWeight: '600' },
-  avatar: { width: 42, height: 42, borderRadius: 21, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center', borderColor: palette.line, borderWidth: 1 },
-  avatarText: { color: palette.forest, fontSize: 15, fontWeight: '800' },
-  searchBox: { height: 54, borderRadius: 16, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, flexDirection: 'row', alignItems: 'center', gap: 11, paddingHorizontal: 15, marginBottom: 17 },
+  locationRow: { flexDirection: 'row', alignItems: 'center', gap: 3, marginTop: 1 },
+  location: { color: palette.muted, fontSize: 10, fontWeight: '600' },
+  avatar: { width: 42, height: 42, borderRadius: 15, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', borderColor: palette.line, borderWidth: 1 },
+  avatarText: { color: palette.forest, fontSize: 14, fontWeight: '800' },
+  searchBox: { height: 58, borderRadius: 19, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 9, marginBottom: 16 },
+  searchIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   searchPlaceholder: { color: palette.muted, fontSize: 12, flex: 1 },
-  hero: { overflow: 'hidden', position: 'relative', borderRadius: 24, backgroundColor: palette.forest, padding: 21, marginBottom: 27 },
+  scanShortcut: { width: 40, height: 40, borderRadius: 14, backgroundColor: '#F5F7F1', alignItems: 'center', justifyContent: 'center' },
+  hero: { overflow: 'hidden', position: 'relative', borderRadius: 27, backgroundColor: palette.forest, padding: 21, minHeight: 251, marginBottom: 25 },
   heroContent: { zIndex: 1 },
-  heroOrnament: { position: 'absolute', right: -44, bottom: -75, width: 210, height: 210, borderRadius: 110, borderWidth: 1, borderColor: '#FFFFFF1E' },
-  trustBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF14', borderRadius: 18, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 15 },
+  heroOrbOuter: { position: 'absolute', right: -66, bottom: -88, width: 235, height: 235, borderRadius: 120, borderWidth: 1, borderColor: '#FFFFFF1D' },
+  heroOrbInner: { position: 'absolute', right: -27, bottom: -49, width: 156, height: 156, borderRadius: 80, borderWidth: 1, borderColor: '#FFFFFF1D' },
+  heroSparkle: { position: 'absolute', top: 24, right: 23, opacity: 0.85 },
+  trustBadge: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: '#FFFFFF14', borderRadius: 18, paddingHorizontal: 10, paddingVertical: 7, marginBottom: 14 },
   trustDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: palette.lime },
-  eyebrow: { color: '#E0ECCF', fontSize: 9, letterSpacing: 0.8, fontWeight: '700' },
-  heroTitle: { color: palette.white, fontSize: 30, lineHeight: 36, fontWeight: '800', letterSpacing: -0.6, maxWidth: 280 },
-  heroText: { color: '#D1DDD4', fontSize: 13, lineHeight: 19, marginTop: 8, maxWidth: 300 },
-  heroButton: { height: 45, marginTop: 18, backgroundColor: palette.lime, borderRadius: 13, paddingHorizontal: 14, alignItems: 'center', flexDirection: 'row', alignSelf: 'flex-start', gap: 9 },
-  heroButtonText: { color: palette.forest, fontWeight: '800', fontSize: 12 },
-  sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 13 },
+  eyebrow: { color: '#E0ECCF', fontSize: 8, letterSpacing: 0.85, fontWeight: '800' },
+  heroTitle: { color: palette.white, fontSize: 29, lineHeight: 35, fontWeight: '900', letterSpacing: -0.8, maxWidth: 280 },
+  heroText: { color: '#D1DDD4', fontSize: 12, lineHeight: 18, marginTop: 7, maxWidth: 290 },
+  heroButton: { height: 45, marginTop: 18, backgroundColor: palette.lime, borderRadius: 14, paddingHorizontal: 14, alignItems: 'center', flexDirection: 'row', alignSelf: 'flex-start', gap: 9 },
+  heroButtonText: { color: palette.forest, fontWeight: '800', fontSize: 11 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 12 },
   sectionTitleWrap: { flex: 1 },
-  sectionTitle: { color: palette.ink, fontSize: 18, fontWeight: '800', letterSpacing: -0.2 },
-  sectionSub: { color: palette.muted, fontSize: 11, marginTop: 3 },
+  sectionTitle: { color: palette.ink, fontSize: 18, fontWeight: '900', letterSpacing: -0.3 },
+  sectionSub: { color: palette.muted, fontSize: 10, marginTop: 3 },
   seeAll: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingBottom: 2 },
-  seeAllText: { color: palette.forest, fontSize: 10, fontWeight: '700' },
-  horizontalCards: { gap: 11, paddingBottom: 4 },
+  seeAllText: { color: palette.forest, fontSize: 10, fontWeight: '800' },
+  horizontalCards: { gap: 11, paddingBottom: 3 },
   loading: { marginVertical: 25 },
-  stateCard: { padding: 16, borderRadius: 17, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 },
+  stateCard: { padding: 16, borderRadius: 18, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1 },
   stateTitle: { color: palette.ink, fontSize: 13, fontWeight: '800' },
   stateText: { color: palette.muted, fontSize: 11, lineHeight: 17, marginTop: 5 },
-  emptyCatalog: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 18, padding: 15 },
+  emptyCatalog: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 19, padding: 15 },
   emptyIcon: { width: 42, height: 42, borderRadius: 14, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   emptyCopy: { flex: 1 },
   emptyTitle: { color: palette.ink, fontWeight: '800', fontSize: 12 },
   emptyText: { color: palette.muted, fontSize: 10, lineHeight: 15, marginTop: 3 },
-  contributeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EAF0E7', borderRadius: 18, marginTop: 18, padding: 15 },
-  contributeIcon: { width: 38, height: 38, borderRadius: 13, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' },
+  contributeCard: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#EAF0E7', borderRadius: 19, marginTop: 18, padding: 14 },
+  contributeIcon: { width: 39, height: 39, borderRadius: 14, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center' },
   contributeCopy: { flex: 1 },
   contributeTitle: { color: palette.ink, fontWeight: '800', fontSize: 12 },
   contributeText: { color: palette.muted, fontSize: 10, lineHeight: 15, marginTop: 3 },
-  disclaimer: { textAlign: 'center', color: palette.muted, fontSize: 9, marginTop: 15 },
+  contributeArrow: { width: 31, height: 31, borderRadius: 11, backgroundColor: '#FFFFFFA8', alignItems: 'center', justifyContent: 'center' },
+  trustNote: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 15 },
+  disclaimer: { color: palette.muted, fontSize: 9 },
 });

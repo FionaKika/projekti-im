@@ -19,6 +19,7 @@ export default function ProductDetailsScreen() {
 
   const lowest = getLowestPrice(product);
   const sortedPrices = [...product.prices].sort((a, b) => a.price - b.price);
+  const highestPrice = sortedPrices[sortedPrices.length - 1];
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -72,17 +73,24 @@ export default function ProductDetailsScreen() {
       </View>
 
       {sortedPrices.map((price, index) => (
-        <View key={`${price.store}-${price.updated}-${price.price}`} style={styles.priceCard}>
-          <View style={[styles.storeMark, index === 0 && styles.firstStoreMark]}><Text style={styles.storeMarkText}>{price.store.slice(0, 1).toUpperCase()}</Text></View>
-          <View style={styles.storeDetails}>
-            <Text numberOfLines={1} style={styles.storeName}>{price.store}</Text>
-            <Text numberOfLines={1} style={styles.storeArea}>{price.area}</Text>
-            <Text style={styles.updated}>{price.updated}</Text>
+        <View key={`${price.store}-${price.updated}-${price.price}`} style={[styles.priceCard, index === 0 && styles.bestPriceCard]}>
+          <View style={styles.priceCardTop}>
+            <View style={[styles.storeMark, index === 0 && styles.firstStoreMark]}><Text style={styles.storeMarkText}>{price.store.slice(0, 1).toUpperCase()}</Text></View>
+            <View style={styles.storeDetails}>
+              <Text numberOfLines={1} style={styles.storeName}>{price.store}</Text>
+              <Text numberOfLines={1} style={styles.storeArea}>{price.area}</Text>
+              <Text style={styles.updated}>{price.updated}</Text>
+            </View>
+            <View style={styles.priceValue}>
+              {index === 0 && <Text style={styles.bestLabel}>MË I LIRI</Text>}
+              <Text style={[styles.shopPrice, index === 0 && styles.lowestShopPrice]}>€{price.price.toFixed(2)}</Text>
+            </View>
           </View>
-          <Text style={[styles.shopPrice, index === 0 && styles.lowestShopPrice]}>€{price.price.toFixed(2)}</Text>
+          {highestPrice && highestPrice.price > 0 && <View style={styles.priceTrack}>
+            <View style={[styles.priceBar, index === 0 && styles.bestPriceBar, { width: `${Math.max(22, (price.price / highestPrice.price) * 100)}%` }]} />
+          </View>}
         </View>
       ))}
-
       <Link href={{ pathname: '/report/[id]', params: { id: product.id } }} asChild>
         <Pressable style={styles.reportButton} accessibilityRole="button">
           <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={palette.white} size={17} />
@@ -106,7 +114,7 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: 'row', gap: 7, marginTop: 10 },
   detailPill: { color: palette.muted, backgroundColor: palette.soft, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, fontSize: 10, fontWeight: '600' },
   barcode: { color: palette.muted, fontSize: 10, marginTop: 10 },
-  lowestCard: { backgroundColor: palette.forest, borderRadius: 19, padding: 16, marginBottom: 23 },
+  lowestCard: { backgroundColor: palette.forest, borderRadius: 23, padding: 17, marginBottom: 24 },
   lowestHeading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   checkBadge: { width: 22, height: 22, borderRadius: 8, backgroundColor: palette.lime, alignItems: 'center', justifyContent: 'center' },
   lowestLabel: { color: '#DDE9D8', fontSize: 9, fontWeight: '700', letterSpacing: 0.6 },
@@ -124,15 +132,22 @@ const styles = StyleSheet.create({
   sectionTitle: { color: palette.ink, fontSize: 15, fontWeight: '800' },
   sectionSubtitle: { color: palette.muted, fontSize: 10, marginTop: 3 },
   shopCount: { color: palette.forest, backgroundColor: palette.soft, borderRadius: 10, paddingHorizontal: 9, paddingVertical: 6, fontSize: 10, fontWeight: '800' },
-  priceCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 16, padding: 12, marginBottom: 8 },
+  priceCard: { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 18, padding: 12, marginBottom: 8 },
+  bestPriceCard: { borderColor: '#D0E6AD', backgroundColor: '#FBFDF8' },
+  priceCardTop: { flexDirection: 'row', alignItems: 'center' },
   storeMark: { width: 39, height: 39, borderRadius: 13, backgroundColor: palette.soft, alignItems: 'center', justifyContent: 'center' },
   firstStoreMark: { backgroundColor: palette.lime },
   storeMarkText: { color: palette.forest, fontWeight: '800', fontSize: 15 },
   storeDetails: { flex: 1, marginLeft: 11, marginRight: 8 },
   storeName: { color: palette.ink, fontSize: 12, fontWeight: '700' },
   storeArea: { color: palette.muted, fontSize: 10, marginTop: 3 },
+  priceValue: { alignItems: 'flex-end' },
+  bestLabel: { color: palette.leaf, fontSize: 7, letterSpacing: 0.5, fontWeight: '900', marginBottom: 3 },
   shopPrice: { color: palette.ink, fontWeight: '800', fontSize: 15 },
   lowestShopPrice: { color: palette.forest },
+  priceTrack: { height: 4, backgroundColor: '#EDF1EB', borderRadius: 2, marginTop: 11, overflow: 'hidden' },
+  priceBar: { height: 4, backgroundColor: '#A8B4A8', borderRadius: 2 },
+  bestPriceBar: { backgroundColor: palette.leaf },
   reportButton: { alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 8, minHeight: 49, borderRadius: 15, backgroundColor: palette.forest, marginTop: 18 },
   reportButtonText: { color: palette.white, fontSize: 12, fontWeight: '800' },
   footerNote: { color: palette.muted, fontSize: 9, lineHeight: 14, textAlign: 'center', marginTop: 10 },
