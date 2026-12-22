@@ -41,6 +41,7 @@ function Harta() {
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <SafeAreaView style={styles.root} edges={["top"]}>
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
+          <Stack.Screen name="index" />
           <Stack.Screen name="privacy" />
           <Stack.Screen name="reset-password" />
           <Stack.Protected guard={perdoruesi !== null}>

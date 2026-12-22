@@ -134,7 +134,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       }
 
       setProducts(productRows.map((row) => {
-        const imageUrl = row.image_url?.trim() || getProductImageUrl(row);
+        const imageUrl = getProductImageUrl(row) ?? row.image_url?.trim();
         return {
           id: row.id,
           barcode: row.barcode,
