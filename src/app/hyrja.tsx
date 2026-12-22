@@ -1,16 +1,60 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { ThemePicker } from '../components/theme-picker';
-import { useTheme } from '../context/theme';
-import { type Palette } from '../design/tokens';
 import { hyr, krijoLlogari } from '../lib/sesioni';
 import { useLanguage } from '../context/language';
 
+const loginColors = {
+  ink: '#201A2B',
+  purple: '#7652B9',
+  muted: '#746E80',
+  line: '#E7E0F0',
+  soft: '#F1EBF8',
+  white: '#FFFFFF',
+  danger: '#B84F5B',
+  success: '#287852',
+};
+
+const styles = StyleSheet.create({
+  page: {
+    flex: 1,
+    backgroundColor: '#F5F1FC',
+    backgroundImage: 'linear-gradient(145deg, #E8D9FC 0%, #F7F3FC 48%, #E0E9FC 100%)',
+  },
+  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 25, paddingVertical: 34 },
+  languageRow: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 3, padding: 3, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: '#E6DDF2', marginBottom: 13 },
+  languageIcon: { width: 29, height: 29, borderRadius: 15, backgroundColor: loginColors.soft, alignItems: 'center', justifyContent: 'center', marginRight: 2 },
+  globe: { width: 16, height: 16, borderWidth: 1.4, borderColor: loginColors.purple, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  globeMeridian: { position: 'absolute', width: 7, height: 13, borderWidth: 1, borderColor: loginColors.purple, borderRadius: 5 },
+  globeEquator: { position: 'absolute', width: 12, height: 1, backgroundColor: loginColors.purple },
+  languageButton: { minWidth: 39, height: 29, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center', borderRadius: 12 },
+  languageButtonActive: { backgroundColor: loginColors.purple },
+  languageText: { color: loginColors.muted, fontSize: 9, letterSpacing: 0.45, fontWeight: '800' },
+  languageTextActive: { color: loginColors.white, fontWeight: '900' },
+  brandMark: { alignSelf: 'flex-start', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E7E0F0', marginBottom: 32 },
+  brand: { color: loginColors.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.8 },
+  brandDot: { color: loginColors.purple },
+  kicker: { color: loginColors.purple, fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
+  title: { fontSize: 30, lineHeight: 36, fontWeight: '900', letterSpacing: -0.7, color: loginColors.ink, marginTop: 7 },
+  subtitle: { fontSize: 13, lineHeight: 20, color: loginColors.muted, marginTop: 6, marginBottom: 23 },
+  form: { backgroundColor: loginColors.white, borderColor: loginColors.line, borderWidth: 1, borderRadius: 24, padding: 19, shadowColor: '#4B3476', shadowOpacity: 0.09, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
+  label: { color: loginColors.ink, fontSize: 10, letterSpacing: 0.6, fontWeight: '700', marginBottom: 7 },
+  input: { minHeight: 51, paddingHorizontal: 14, fontSize: 13, borderRadius: 15, borderWidth: 1, borderColor: '#E9E3F0', backgroundColor: '#FBFAFD', color: loginColors.ink },
+  passwordLabel: { marginTop: 16 },
+  error: { color: loginColors.danger, fontSize: 11, lineHeight: 17, marginTop: 12 },
+  success: { color: loginColors.success, fontSize: 11, lineHeight: 17, marginTop: 12 },
+  primaryButton: { minHeight: 51, borderRadius: 16, backgroundColor: '#6E4CB3', backgroundImage: 'linear-gradient(125deg, #8966D0 0%, #6243AC 100%)', alignItems: 'center', justifyContent: 'center', marginTop: 19 },
+  primaryText: { color: loginColors.white, fontWeight: '800', fontSize: 13 },
+  secondaryButton: { minHeight: 47, borderRadius: 14, borderWidth: 1, borderColor: loginColors.line, backgroundColor: loginColors.white, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
+  secondaryText: { color: loginColors.purple, fontWeight: '700', fontSize: 12 },
+  disabled: { opacity: 0.65 },
+  privacy: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 4, marginTop: 18 },
+  privacyMark: { color: loginColors.purple, fontSize: 13, fontWeight: '900' },
+  privacyText: { flex: 1, color: loginColors.muted, fontSize: 10, lineHeight: 16 },
+});
+
 export default function Hyrja() {
   const { language, setLanguage, t } = useLanguage();
-  const { palette } = useTheme();
-  const styles = useMemo(() => createStyles(palette), [palette]);
   const [email, setEmail] = useState('');
   const [fjalekalimi, setFjalekalimi] = useState('');
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
@@ -44,14 +88,19 @@ export default function Hyrja() {
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
       <View style={styles.languageRow} accessibilityRole="radiogroup" accessibilityLabel={t('Zgjidh gjuhën', 'Choose language')}>
+        <View style={styles.languageIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <View style={styles.globe}>
+            <View style={styles.globeMeridian} />
+            <View style={styles.globeEquator} />
+          </View>
+        </View>
         <Pressable onPress={() => setLanguage('sq')} style={[styles.languageButton, language === 'sq' && styles.languageButtonActive]} accessibilityRole="radio" accessibilityState={{ selected: language === 'sq' }}>
-          <Text style={[styles.languageText, language === 'sq' && styles.languageTextActive]}>Shqip</Text>
+          <Text style={[styles.languageText, language === 'sq' && styles.languageTextActive]}>SHQ</Text>
         </Pressable>
         <Pressable onPress={() => setLanguage('en')} style={[styles.languageButton, language === 'en' && styles.languageButtonActive]} accessibilityRole="radio" accessibilityState={{ selected: language === 'en' }}>
-          <Text style={[styles.languageText, language === 'en' && styles.languageTextActive]}>English</Text>
+          <Text style={[styles.languageText, language === 'en' && styles.languageTextActive]}>ENG</Text>
         </Pressable>
       </View>
-      <ThemePicker compact />
       <View style={styles.brandMark}><Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text></View>
       <Text style={styles.kicker}>{t('MIRË SE ERDHE', 'WELCOME')}</Text>
       <Text style={styles.title}>{t('Krahaso më me siguri.', 'Compare with confidence.')}</Text>
@@ -61,8 +110,8 @@ export default function Hyrja() {
         <Text style={styles.label}>{t('EMAIL-I', 'EMAIL')}</Text>
         <TextInput
           style={styles.input}
-            placeholder={t('emri@shembull.com', 'name@example.com')}
-          placeholderTextColor={palette.muted}
+          placeholder={t('emri@shembull.com', 'name@example.com')}
+          placeholderTextColor={loginColors.muted}
           value={email}
           onChangeText={setEmail}
           autoCapitalize="none"
@@ -75,7 +124,7 @@ export default function Hyrja() {
         <TextInput
           style={styles.input}
           placeholder={t('Së paku 6 karaktere', 'At least 6 characters')}
-          placeholderTextColor={palette.muted}
+          placeholderTextColor={loginColors.muted}
           value={fjalekalimi}
           onChangeText={setFjalekalimi}
           secureTextEntry
@@ -85,7 +134,7 @@ export default function Hyrja() {
         {mesazhi ? <Text accessibilityRole="alert" style={mesazhi.gabim ? styles.error : styles.success}>{mesazhi.tekst}</Text> : null}
 
         <Pressable style={[styles.primaryButton, duke && styles.disabled]} onPress={() => void vepro('hyr')} disabled={duke} accessibilityRole="button">
-          {duke ? <ActivityIndicator color={palette.white} /> : <Text style={styles.primaryText}>{t('Hyr në llogari', 'Sign in')}</Text>}
+          {duke ? <ActivityIndicator color={loginColors.white} /> : <Text style={styles.primaryText}>{t('Hyr në llogari', 'Sign in')}</Text>}
         </Pressable>
         <Pressable style={[styles.secondaryButton, duke && styles.disabled]} onPress={() => void vepro('krijo')} disabled={duke} accessibilityRole="button">
           <Text style={styles.secondaryText}>{t('Krijo llogari të re', 'Create an account')}</Text>
@@ -99,33 +148,3 @@ export default function Hyrja() {
     </ScrollView>
   );
 }
-
-function createStyles(palette: Palette) { return StyleSheet.create({
-  page: { flex: 1, backgroundColor: palette.canvas },
-  content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 25, paddingVertical: 34 },
-  languageRow: { alignSelf: 'flex-end', flexDirection: 'row', gap: 4, padding: 3, borderRadius: 12, backgroundColor: palette.soft, marginBottom: 13 },
-  languageButton: { paddingHorizontal: 11, paddingVertical: 7, borderRadius: 9 },
-  languageButtonActive: { backgroundColor: palette.white },
-  languageText: { color: palette.muted, fontSize: 10, fontWeight: '700' },
-  languageTextActive: { color: palette.forest, fontWeight: '900' },
-  brandMark: { alignSelf: 'flex-start', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 16, backgroundColor: palette.white, borderWidth: 1, borderColor: palette.line, marginBottom: 32 },
-  brand: { color: palette.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.8 },
-  brandDot: { color: palette.leaf },
-  kicker: { color: palette.leaf, fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
-  title: { fontSize: 30, lineHeight: 36, fontWeight: '900', letterSpacing: -0.7, color: palette.ink, marginTop: 7 },
-  subtitle: { fontSize: 13, lineHeight: 20, color: palette.muted, marginTop: 6, marginBottom: 23 },
-  form: { backgroundColor: palette.white, borderColor: palette.line, borderWidth: 1, borderRadius: 24, padding: 19 },
-  label: { color: palette.ink, fontSize: 10, letterSpacing: 0.6, fontWeight: '700', marginBottom: 7 },
-  input: { minHeight: 51, paddingHorizontal: 14, fontSize: 13, borderRadius: 15, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.canvas, color: palette.ink },
-  passwordLabel: { marginTop: 16 },
-  error: { color: palette.danger, fontSize: 11, lineHeight: 17, marginTop: 12 },
-  success: { color: palette.success, fontSize: 11, lineHeight: 17, marginTop: 12 },
-  primaryButton: { minHeight: 51, borderRadius: 16, backgroundColor: palette.accent, alignItems: 'center', justifyContent: 'center', marginTop: 19 },
-  primaryText: { color: palette.white, fontWeight: '800', fontSize: 13 },
-  secondaryButton: { minHeight: 47, borderRadius: 14, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.white, alignItems: 'center', justifyContent: 'center', marginTop: 9 },
-  secondaryText: { color: palette.forest, fontWeight: '700', fontSize: 12 },
-  disabled: { opacity: 0.65 },
-  privacy: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 4, marginTop: 18 },
-  privacyMark: { color: palette.forest, fontSize: 13, fontWeight: '900' },
-  privacyText: { flex: 1, color: palette.muted, fontSize: 10, lineHeight: 16 },
-}); }
