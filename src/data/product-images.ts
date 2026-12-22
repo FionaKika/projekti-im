@@ -23,7 +23,7 @@ export const productImageUrls: Record<string, string> = {
   'etc-bathroom-cleaner-650ml': 'https://www.harxhi.com/_next/image?url=https%3A%2F%2Fjxiapmmoctieqiegnsuc.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fproduct-images%2Fflyer-crops%2Fmanual%2F2026-12-18%2F1797597673585-detergjent%2520per%2520banjo%2520650ml.webp&w=384&q=75',
   'etc-chocolate-biscuits-170g': 'https://www.harxhi.com/_next/image?url=https%3A%2F%2Fjxiapmmoctieqiegnsuc.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fproduct-images%2Fflyer-crops%2Fmanual%2F2026-12-18%2F1797598214317-biskota%2520me%2520cokollate%2520170gr.webp&w=384&q=75',
   'etc-napkins-28x28cm': 'https://www.harxhi.com/_next/image?url=https%3A%2F%2Fjxiapmmoctieqiegnsuc.supabase.co%2Fstorage%2Fv1%2Fobject%2Fpublic%2Fproduct-images%2Fflyer-crops%2Fmanual%2F2026-12-18%2F1797598722496-salveta%252028x28cm.webp&w=384&q=75',
-  'ibudget-fusilli-gomiti-400g': 'https://fletushkat.online/storage/flyers/475/offers/004/39850-320.webp',
+  'ibudget-fusilli-gomiti-400g': 'asset:ibudget-fusilli-gomiti-400g',
   detergent: 'https://fletushkat.online/storage/flyers/472/offers/006/39661-320.webp',
   milk: 'https://fletushkat.online/storage/flyers/472/offers/002/39597-320.webp',
   'olive-oil': 'https://fletushkat.online/storage/flyers/472/offers/006/39660-320.webp',
@@ -78,9 +78,32 @@ export function getProductImageUrl(product: {
   brand: string;
   amount: string;
 }): string | null {
+  if (isIbudgetFusilli(product)) return productImageUrls['ibudget-fusilli-gomiti-400g'];
   const identity = [product.name, product.brand, product.amount].map(normalizeIdentityPart).join('|');
   return productImageUrls[product.id]
     ?? (product.barcode ? productImageUrlsByBarcode[product.barcode] : undefined)
     ?? productImageUrlsByIdentity[identity]
     ?? null;
+}
+
+export function getProductDisplayOverride(product: {
+  id: string;
+  name: string;
+  brand: string;
+  amount: string;
+}): Pick<import('./products').Product, 'name' | 'brand' | 'description'> | null {
+  return isIbudgetFusilli(product)
+    ? {
+        name: 'Makarona Fusilli Gomiti',
+        brand: 'iBudget',
+        description: 'Makarona të shkurtra me formë spirale, në paketim 400 g.',
+      }
+    : null;
+}
+
+function isIbudgetFusilli(product: { id: string; name: string; brand: string; amount: string }) {
+  const name = normalizeIdentityPart(product.name);
+  return normalizeIdentityPart(product.brand) === 'ibudget'
+    && normalizeIdentityPart(product.amount) === '400 g'
+    && /(makaron|pasta|fusilli|gomiti|filini)/.test(name);
 }

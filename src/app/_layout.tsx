@@ -43,14 +43,12 @@ function Harta() {
         <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: palette.canvas } }}>
           <Stack.Screen name="index" />
           <Stack.Screen name="privacy" />
+          <Stack.Screen name="hyrja" />
           <Stack.Screen name="reset-password" />
           <Stack.Protected guard={perdoruesi !== null}>
             <Stack.Screen name="(tabs)" />
             <Stack.Screen name="product/[id]" options={{ presentation: "card" }} />
             <Stack.Screen name="report/[id]" options={{ presentation: "modal" }} />
-          </Stack.Protected>
-          <Stack.Protected guard={perdoruesi === null}>
-            <Stack.Screen name="hyrja" />
           </Stack.Protected>
         </Stack>
       </SafeAreaView>

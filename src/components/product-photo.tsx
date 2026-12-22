@@ -27,7 +27,9 @@ export function ProductPhoto({ imageUrl, label, variant = 'card' }: ProductPhoto
     >
       {canShowImage && imageUrl ? (
         <Image
-          source={{ uri: imageUrl }}
+          source={imageUrl === 'asset:ibudget-fusilli-gomiti-400g'
+            ? require('../../assets/images/ibudget-fusilli-gomiti-400g.png')
+            : { uri: imageUrl }}
           contentFit="contain"
           transition={180}
           cachePolicy="disk"

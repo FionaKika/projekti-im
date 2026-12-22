@@ -16,6 +16,7 @@ export type Product = {
   brand: string;
   category: string;
   amount: string;
+  description?: string | null;
   imageUrl: string | null;
   prices: StorePrice[];
 };

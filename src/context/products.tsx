@@ -1,13 +1,14 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
 
 import type { Product, StorePrice } from '../data/products';
-import { getProductImageUrl } from '../data/product-images';
+import { getProductDisplayOverride, getProductImageUrl } from '../data/product-images';
 import { publishedRegularPrices } from '../data/published-regular-prices';
 import { getVerifiedOffers, verifiedOffers } from '../data/verified-offers';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
 import { useLanguage } from './language';
 
 type ProductRow = Pick<Product, 'id' | 'barcode' | 'name' | 'brand' | 'category' | 'amount'> & {
+  description?: string | null;
   image_url?: string | null;
 };
 type PriceReportRow = {
@@ -134,15 +135,17 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
       }
 
       setProducts(productRows.map((row) => {
+        const displayOverride = getProductDisplayOverride(row);
         const imageUrl = getProductImageUrl(row) ?? row.image_url?.trim();
         return {
           id: row.id,
           barcode: row.barcode,
-          name: row.name,
-          brand: row.brand,
+          name: displayOverride?.name ?? row.name,
+          brand: displayOverride?.brand ?? row.brand,
           category: row.category,
           amount: row.amount,
-          imageUrl: imageUrl?.startsWith('https://') ? imageUrl : null,
+          description: displayOverride?.description ?? row.description ?? null,
+          imageUrl: imageUrl?.startsWith('https://') || imageUrl?.startsWith('asset:') ? imageUrl : null,
           prices: pricesByProduct.get(row.id) ?? [],
         };
       }));

@@ -57,7 +57,7 @@ export default function HomeScreen() {
             <View style={styles.trustDot} />
             <Text style={styles.eyebrow}>{t('KRAHASIM ÇMIMESH NË MITROVICË', 'PRICE COMPARISON IN MITROVICA')}</Text>
           </View>
-          <Text style={styles.heroTitle}>{t('Bli me më shumë siguri.', 'Shop with more confidence.')}</Text>
+          <Text style={styles.heroTitle}>{t('Gjej çmimin më të lirë.', 'Find the lowest price.')}</Text>
           <Text style={styles.heroText}>{t('Kontrollo çmimet e raportuara dhe të miratuara para se të shkosh në market.', 'Check reported and approved prices before you go shopping.')}</Text>
           <Link href="/(tabs)/scan" asChild>
             <Pressable style={styles.heroButton} accessibilityRole="button">

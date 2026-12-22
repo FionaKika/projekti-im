@@ -47,6 +47,7 @@ export default function ProductDetailsScreen() {
       <View style={styles.productMeta}>
         {!!product.brand && <Text style={styles.brand}>{product.brand}</Text>}
         <Text style={styles.title}>{product.name}</Text>
+        {!!product.description && <Text style={styles.description}>{product.description}</Text>}
         <View style={styles.detailRow}>
           <Text style={styles.detailPill}>{product.amount}</Text>
           <Text style={styles.detailPill}>{categoryName(product.category)}</Text>
@@ -132,6 +133,7 @@ function createStyles(palette: Palette) { return StyleSheet.create({
   productMeta: { marginTop: 1, marginBottom: 18 },
   brand: { color: palette.leaf, fontSize: 11, fontWeight: '700' },
   title: { color: palette.ink, fontSize: 25, lineHeight: 31, fontWeight: '800', letterSpacing: -0.4, marginTop: 4 },
+  description: { color: palette.muted, fontSize: 12, lineHeight: 18, marginTop: 6 },
   detailRow: { flexDirection: 'row', gap: 7, marginTop: 10 },
   detailPill: { color: palette.muted, backgroundColor: palette.soft, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 9, fontSize: 10, fontWeight: '600' },
   barcode: { color: palette.muted, fontSize: 10, marginTop: 10 },

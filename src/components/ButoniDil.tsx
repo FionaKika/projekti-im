@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
+import { router } from "expo-router";
 import { dil } from "@/lib/sesioni";
 import { useLanguage } from "@/context/language";
 import { useTheme } from "@/context/theme";
@@ -15,6 +16,7 @@ export function ButoniDil() {
     setDuke(true);
     try {
       await dil();
+      router.replace("/hyrja");
     } catch (e) {
       Alert.alert(t("Dalja nuk u krye", "Could not sign out"), (e as Error).message);
     } finally {
