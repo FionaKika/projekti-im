@@ -1,9 +1,9 @@
 export const palettes = {
   dark: {
-    canvas: '#0B1422', white: '#121F32', ink: '#F4F6FA', forest: '#FF704B',
-    leaf: '#91DDAE', lime: '#A7E8B7', muted: '#9EACBE', line: '#28394E',
-    soft: '#1A2A3F', lilac: '#27263F', peach: '#3E2B2B', blue: '#1C3044', danger: '#FF7D73',
-    night: '#101D30', surfaceRaised: '#172941', accent: '#FF704B', accentInk: '#101B2B',
+    canvas: '#120D1B', white: '#21182D', ink: '#F8F5FF', forest: '#B99AFF',
+    leaf: '#C8AEFF', lime: '#332440', muted: '#B6AFC2', line: '#3B304B',
+    soft: '#2A2037', lilac: '#332544', peach: '#392431', blue: '#211D35', danger: '#FF8998',
+    night: '#191222', surfaceRaised: '#241A32', accent: '#8B5CF6', accentInk: '#FFFFFF',
     success: '#A7E8B7', successInk: '#10271A',
   },
   emerald: {

@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { ButoniDil } from '../../components/ButoniDil';
-import { ThemePicker } from '../../components/theme-picker';
 import { useSavedProducts } from '../../context/saved-products';
 import { spacing, type Palette } from '../../design/tokens';
 import { useSesioni } from '../../lib/sesioni';
@@ -73,8 +72,6 @@ export default function ProfileScreen() {
           {language === 'en' && <View style={styles.languageDot} />}
         </Pressable>
       </View>
-
-      <ThemePicker />
 
       <Text style={styles.sectionHeading}>{t('Privatësia', 'Privacy')}</Text>
       <Link href="/privacy" asChild>
