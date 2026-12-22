@@ -7,48 +7,51 @@ import { useProducts } from '../../context/products';
 import { useSavedProducts } from '../../context/saved-products';
 import { getLowestPrice } from '../../data/products';
 import { palette, spacing } from '../../design/tokens';
+import { useLanguage } from '../../context/language';
 
 export default function ProductDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { products, loading, error } = useProducts();
+  const { language, t, categoryName } = useLanguage();
   const product = products.find((item) => item.id === id);
   const { isSaved, toggleSaved } = useSavedProducts();
 
-  if (!product && loading) return <View style={styles.stateScreen}><Text style={styles.stateText}>Po ngarkohen produktet…</Text></View>;
-  if (!product) return <View style={styles.stateScreen}><Text style={styles.stateTitle}>{error ?? 'Produkti nuk u gjet.'}</Text><Pressable onPress={() => router.back()} style={styles.backLink}><Text style={styles.backText}>Kthehu prapa</Text></Pressable></View>;
+  if (!product && loading) return <View style={styles.stateScreen}><Text style={styles.stateText}>{t('Po ngarkohen produktet…', 'Loading products…')}</Text></View>;
+  if (!product) return <View style={styles.stateScreen}><Text style={styles.stateTitle}>{t(error ?? 'Produkti nuk u gjet.', 'Product not found.')}</Text><Pressable onPress={() => router.back()} style={styles.backLink}><Text style={styles.backText}>{t('Kthehu prapa', 'Go back')}</Text></Pressable></View>;
 
   const lowest = getLowestPrice(product);
   const sortedPrices = [...product.prices].sort((a, b) => a.price - b.price);
   const highestPrice = sortedPrices[sortedPrices.length - 1];
+  const formatValidUntil = (date: string) => new Date(`${date}T12:00:00`).toLocaleDateString(language === 'sq' ? 'sq-AL' : 'en-GB', { day: 'numeric', month: 'long' });
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.topbar}>
-        <Pressable onPress={() => router.back()} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Kthehu prapa">
+        <Pressable onPress={() => router.back()} style={styles.iconButton} accessibilityRole="button" accessibilityLabel={t('Kthehu prapa', 'Go back')}>
           <SymbolView name={{ ios: 'chevron.left', android: 'arrow_back', web: 'arrow_back' }} tintColor={palette.ink} size={17} />
         </Pressable>
-        <Text style={styles.topTitle}>Detajet e produktit</Text>
-        <Pressable onPress={() => toggleSaved(product.id)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel={isSaved(product.id) ? 'Hiqe nga të ruajturat' : 'Ruaje produktin'}>
+        <Text style={styles.topTitle}>{t('Detajet e produktit', 'Product details')}</Text>
+        <Pressable onPress={() => toggleSaved(product.id)} style={styles.iconButton} accessibilityRole="button" accessibilityLabel={isSaved(product.id) ? t('Hiqe nga të ruajturat', 'Remove from saved') : t('Ruaje produktin', 'Save product')}>
           <SymbolView name={{ ios: isSaved(product.id) ? 'heart.fill' : 'heart', android: isSaved(product.id) ? 'favorite' : 'favorite_border', web: isSaved(product.id) ? 'favorite' : 'favorite_border' }} tintColor={isSaved(product.id) ? palette.danger : palette.ink} size={18} />
         </Pressable>
       </View>
 
-      <ProductPhoto imageUrl={product.imageUrl} label={`Fotoja e ${product.name}`} variant="detail" />
+      <ProductPhoto imageUrl={product.imageUrl} label={t(`Fotoja e ${product.name}`, `Photo of ${product.name}`)} variant="detail" />
       <View style={styles.productMeta}>
-        <Text style={styles.brand}>{product.brand}</Text>
+        {!!product.brand && <Text style={styles.brand}>{product.brand}</Text>}
         <Text style={styles.title}>{product.name}</Text>
         <View style={styles.detailRow}>
           <Text style={styles.detailPill}>{product.amount}</Text>
-          <Text style={styles.detailPill}>{product.category}</Text>
+          <Text style={styles.detailPill}>{categoryName(product.category)}</Text>
         </View>
-        <Text style={styles.barcode}>Barkodi {product.barcode}</Text>
+        {!!product.barcode && <Text style={styles.barcode}>{t('Barkodi', 'Barcode')} {product.barcode}</Text>}
       </View>
 
       {lowest ? (
         <View style={styles.lowestCard}>
           <View style={styles.lowestHeading}>
             <View style={styles.checkBadge}><SymbolView name={{ ios: 'checkmark', android: 'check', web: 'check' }} tintColor={palette.forest} size={12} /></View>
-            <Text style={styles.lowestLabel}>ÇMIMI MË I ULËT I MIRATUAR</Text>
+            <Text style={styles.lowestLabel}>{t('ÇMIMI MË I ULËT I MIRATUAR', 'LOWEST APPROVED PRICE')}</Text>
           </View>
           <View style={styles.lowestRow}>
             <View style={styles.lowestCopy}>
@@ -57,18 +60,20 @@ export default function ProductDetailsScreen() {
             </View>
             <Text style={styles.lowestPrice}>€{lowest.price.toFixed(2)}</Text>
           </View>
-          <Text style={styles.updated}>Raportuar {lowest.updated}</Text>
+          {lowest.validUntil
+            ? <Text style={styles.updated}>{t('Oferta vlen deri më', 'Offer valid until')} {formatValidUntil(lowest.validUntil)}</Text>
+            : <Text style={styles.updated}>{t('Raportuar', 'Reported')} {lowest.updated}</Text>}
         </View>
       ) : (
         <View style={styles.noPrices}>
           <View style={styles.noPriceIcon}><SymbolView name={{ ios: 'tag', android: 'sell', web: 'sell' }} tintColor={palette.forest} size={18} /></View>
-          <Text style={styles.noPricesTitle}>Ende s’ka çmime të miratuara</Text>
-          <Text style={styles.noPricesText}>Raporto çmimin që sheh në market. Ai publikohet pas verifikimit.</Text>
+          <Text style={styles.noPricesTitle}>{t('Ende s’ka çmime të miratuara', 'No approved prices yet')}</Text>
+          <Text style={styles.noPricesText}>{t('Raporto çmimin që sheh në market. Ai publikohet pas verifikimit.', 'Report a price you see in a store. It will be published after verification.')}</Text>
         </View>
       )}
 
       <View style={styles.sectionHeading}>
-        <View><Text style={styles.sectionTitle}>Krahasimi në markete</Text><Text style={styles.sectionSubtitle}>Nga çmimi më i ulët</Text></View>
+        <View><Text style={styles.sectionTitle}>{t('Krahasimi në markete', 'Store comparison')}</Text><Text style={styles.sectionSubtitle}>{t('Nga çmimi më i ulët', 'Lowest price first')}</Text></View>
         <Text style={styles.shopCount}>{sortedPrices.length}</Text>
       </View>
 
@@ -79,10 +84,12 @@ export default function ProductDetailsScreen() {
             <View style={styles.storeDetails}>
               <Text numberOfLines={1} style={styles.storeName}>{price.store}</Text>
               <Text numberOfLines={1} style={styles.storeArea}>{price.area}</Text>
-              <Text style={styles.updated}>{price.updated}</Text>
+              {price.validUntil
+                ? <Text style={styles.updated}>{t('Deri më', 'Until')} {formatValidUntil(price.validUntil)}</Text>
+                : <Text style={styles.updated}>{price.updated}</Text>}
             </View>
             <View style={styles.priceValue}>
-              {index === 0 && <Text style={styles.bestLabel}>MË I LIRI</Text>}
+              {index === 0 && <Text style={styles.bestLabel}>{t('MË I LIRI', 'LOWEST')}</Text>}
               <Text style={[styles.shopPrice, index === 0 && styles.lowestShopPrice]}>€{price.price.toFixed(2)}</Text>
             </View>
           </View>
@@ -94,10 +101,10 @@ export default function ProductDetailsScreen() {
       <Link href={{ pathname: '/report/[id]', params: { id: product.id } }} asChild>
         <Pressable style={styles.reportButton} accessibilityRole="button">
           <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={palette.white} size={17} />
-          <Text style={styles.reportButtonText}>Raporto çmimin në market</Text>
+          <Text style={styles.reportButtonText}>{t('Raporto çmimin në market', 'Report a store price')}</Text>
         </Pressable>
       </Link>
-      <Text style={styles.footerNote}>Raportimet shfaqen pasi të shqyrtohen dhe miratohen.</Text>
+      <Text style={styles.footerNote}>{t('Raportimet shfaqen pasi të shqyrtohen dhe miratohen.', 'Reports appear after they have been reviewed and approved.')}</Text>
     </ScrollView>
   );
 }

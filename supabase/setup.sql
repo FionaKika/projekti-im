@@ -3,7 +3,7 @@
 
 create table if not exists public.products (
   id text primary key,
-  barcode text not null unique,
+  barcode text unique,
   name text not null,
   brand text not null,
   category text not null,
@@ -21,7 +21,7 @@ on conflict (id) do update set
   file_size_limit = 5242880,
   allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp'];
 
--- Katalogu mbushet me produkte të mbledhura realisht; mos fut produkte/çmime shembull.
+-- Katalogu mbushet me produkte të verifikuara; barkodi vendoset kur konfirmohet.
 
 create table if not exists public.price_reports (
   id uuid primary key default gen_random_uuid(),
@@ -29,15 +29,22 @@ create table if not exists public.price_reports (
   product_id text not null references public.products(id),
   store_name text not null check (char_length(store_name) between 2 and 100),
   price numeric(10, 2) not null check (price > 0 and price < 100000),
-  latitude double precision not null check (latitude between -90 and 90),
-  longitude double precision not null check (longitude between -180 and 180),
-  evidence_path text not null,
+  latitude double precision check (latitude between -90 and 90),
+  longitude double precision check (longitude between -180 and 180),
+  evidence_path text,
+  source_url text,
+  expires_at date,
   status text not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
   created_at timestamptz not null default now()
 );
 
--- Fotografitë janë opsionale; GPS-i mbetet i detyrueshëm.
+-- Fotot dhe koordinatat ruhen vetëm për shqyrtimin e raportimeve; burimet e ofertave mund të mos kenë GPS.
+alter table public.products alter column barcode drop not null;
 alter table public.price_reports alter column evidence_path drop not null;
+alter table public.price_reports alter column latitude drop not null;
+alter table public.price_reports alter column longitude drop not null;
+alter table public.price_reports add column if not exists source_url text;
+alter table public.price_reports add column if not exists expires_at date;
 
 alter table public.price_reports add column if not exists pronari_id uuid references auth.users(id) on delete cascade;
 
@@ -62,7 +69,9 @@ create policy "Users can submit pending price reports"
   with check (status = 'pending' and pronari_id = auth.uid());
 
 grant select on public.products to anon, authenticated;
-grant select on public.price_reports to anon, authenticated;
+revoke select on table public.price_reports from public, anon, authenticated;
+grant select (product_id, store_name, price, status, created_at, expires_at, source_url)
+  on table public.price_reports to anon, authenticated;
 grant insert on public.price_reports to authenticated;
 revoke insert, update, delete on public.products from anon, authenticated;
 revoke update, delete on public.price_reports from anon, authenticated;

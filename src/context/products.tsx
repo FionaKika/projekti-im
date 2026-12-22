@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 
 import type { Product, StorePrice } from '../data/products';
 import { isSupabaseConfigured, supabase } from '../lib/supabase';
+import { useLanguage } from './language';
 
 type ProductRow = Pick<Product, 'id' | 'barcode' | 'name' | 'brand' | 'category' | 'amount'> & {
   image_url?: string | null;
@@ -10,9 +11,9 @@ type PriceReportRow = {
   product_id: string;
   store_name: string;
   price: number;
-  latitude: number;
-  longitude: number;
   created_at: string;
+  expires_at: string | null;
+  source_url: string | null;
 };
 
 type ProductContextValue = {
@@ -24,6 +25,7 @@ type ProductContextValue = {
 const ProductContext = createContext<ProductContextValue | null>(null);
 
 export function ProductsProvider({ children }: { children: ReactNode }) {
+  const { language } = useLanguage();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
           .order('name'),
         supabase
           .from('price_reports')
-          .select('product_id, store_name, price, latitude, longitude, created_at')
+          .select('product_id, store_name, price, created_at, expires_at, source_url')
           .eq('status', 'approved')
           .order('price'),
       ]);
@@ -79,14 +81,18 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
 
       const pricesByProduct = new Map<string, StorePrice[]>();
       for (const report of (reportResult.data ?? []) as PriceReportRow[]) {
+        const expiryEnd = report.expires_at ? new Date(`${report.expires_at}T23:59:59`) : null;
+        if (expiryEnd && expiryEnd.getTime() < Date.now()) continue;
         const prices = pricesByProduct.get(report.product_id) ?? [];
         prices.push({
           store: report.store_name,
-          area: 'Vendndodhje e raportuar',
+          area: report.source_url
+            ? (language === 'sq' ? 'Mitrovicë' : 'Mitrovica')
+            : (language === 'sq' ? 'Vendndodhje e raportuar' : 'Reported location'),
           price: Number(report.price),
-          updated: new Date(report.created_at).toLocaleString('sq-AL'),
-          latitude: report.latitude,
-          longitude: report.longitude,
+          updated: new Date(report.created_at).toLocaleString(language === 'sq' ? 'sq-AL' : 'en-GB'),
+          validUntil: report.expires_at ?? undefined,
+          sourceUrl: report.source_url ?? undefined,
         });
         pricesByProduct.set(report.product_id, prices);
       }
@@ -115,7 +121,7 @@ export function ProductsProvider({ children }: { children: ReactNode }) {
     });
 
     return () => { active = false; };
-  }, []);
+  }, [language]);
 
   return <ProductContext.Provider value={{ products, loading, error }}>{children}</ProductContext.Provider>;
 }

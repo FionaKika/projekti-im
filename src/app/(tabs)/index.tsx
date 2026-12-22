@@ -6,10 +6,12 @@ import { ProductCard } from '../../components/product-card';
 import { useProducts } from '../../context/products';
 import { palette, spacing } from '../../design/tokens';
 import { useSesioni } from '../../lib/sesioni';
+import { useLanguage } from '../../context/language';
 
 export default function HomeScreen() {
   const { products, loading, error } = useProducts();
   const { perdoruesi } = useSesioni();
+  const { t } = useLanguage();
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
@@ -22,12 +24,12 @@ export default function HomeScreen() {
             <Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text>
             <View style={styles.locationRow}>
               <SymbolView name={{ ios: 'mappin.and.ellipse', android: 'location_on', web: 'location_on' }} tintColor={palette.leaf} size={13} />
-              <Text style={styles.location}>Mitrovicë, Kosovë</Text>
+              <Text style={styles.location}>{t('Mitrovicë, Kosovë', 'Mitrovica, Kosovo')}</Text>
             </View>
           </View>
         </View>
         <Link href="/(tabs)/profile" asChild>
-          <Pressable style={styles.avatar} accessibilityLabel="Hap profilin" accessibilityRole="button">
+          <Pressable style={styles.avatar} accessibilityLabel={t('Hap profilin', 'Open profile')} accessibilityRole="button">
             <Text style={styles.avatarText}>{perdoruesi?.email?.[0]?.toUpperCase() ?? 'P'}</Text>
           </Pressable>
         </Link>
@@ -38,7 +40,7 @@ export default function HomeScreen() {
           <View style={styles.searchIcon}>
             <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={palette.forest} size={18} />
           </View>
-          <Text style={styles.searchPlaceholder}>Kërko produkt, markë ose barkod</Text>
+          <Text style={styles.searchPlaceholder}>{t('Kërko produkt, markë ose barkod', 'Search products, brands or barcodes')}</Text>
           <View style={styles.scanShortcut}>
             <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={19} />
           </View>
@@ -49,14 +51,14 @@ export default function HomeScreen() {
         <View style={styles.heroContent}>
           <View style={styles.trustBadge}>
             <View style={styles.trustDot} />
-            <Text style={styles.eyebrow}>KRAHASIM ÇMIMESH NË MITROVICË</Text>
+            <Text style={styles.eyebrow}>{t('KRAHASIM ÇMIMESH NË MITROVICË', 'PRICE COMPARISON IN MITROVICA')}</Text>
           </View>
-          <Text style={styles.heroTitle}>Bli me më shumë siguri.</Text>
-          <Text style={styles.heroText}>Kontrollo çmimet e raportuara dhe të miratuara para se të shkosh në market.</Text>
+          <Text style={styles.heroTitle}>{t('Bli me më shumë siguri.', 'Shop with more confidence.')}</Text>
+          <Text style={styles.heroText}>{t('Kontrollo çmimet e raportuara dhe të miratuara para se të shkosh në market.', 'Check reported and approved prices before you go shopping.')}</Text>
           <Link href="/(tabs)/scan" asChild>
             <Pressable style={styles.heroButton} accessibilityRole="button">
               <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={19} />
-              <Text style={styles.heroButtonText}>Skano barkodin</Text>
+              <Text style={styles.heroButtonText}>{t('Skano barkodin', 'Scan a barcode')}</Text>
               <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.forest} size={16} />
             </Pressable>
           </Link>
@@ -70,12 +72,12 @@ export default function HomeScreen() {
 
       <View style={styles.sectionHeader}>
         <View style={styles.sectionTitleWrap}>
-          <Text style={styles.sectionTitle}>Çmimet në katalog</Text>
-          <Text style={styles.sectionSub}>{products.length} produkte të miratuara</Text>
+          <Text style={styles.sectionTitle}>{t('Çmimet në katalog', 'Prices in the catalog')}</Text>
+          <Text style={styles.sectionSub}>{t(`${products.length} produkte të miratuara`, `${products.length} approved products`)}</Text>
         </View>
         <Link href="/(tabs)/search" asChild>
           <Pressable style={styles.seeAll} accessibilityRole="button">
-            <Text style={styles.seeAllText}>Shiko katalogun</Text>
+            <Text style={styles.seeAllText}>{t('Shiko katalogun', 'View catalog')}</Text>
             <SymbolView name={{ ios: 'chevron.right', android: 'chevron_right', web: 'chevron_right' }} tintColor={palette.forest} size={12} />
           </Pressable>
         </Link>
@@ -84,7 +86,7 @@ export default function HomeScreen() {
       {loading ? (
         <ActivityIndicator style={styles.loading} color={palette.forest} />
       ) : error ? (
-        <View style={styles.stateCard}><Text style={styles.stateTitle}>Katalogu nuk u ngarkua</Text><Text style={styles.stateText}>{error}</Text></View>
+        <View style={styles.stateCard}><Text style={styles.stateTitle}>{t('Katalogu nuk u ngarkua', 'Could not load the catalog')}</Text><Text style={styles.stateText}>{error}</Text></View>
       ) : products.length ? (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.horizontalCards}>
           {products.slice(0, 6).map((product) => <ProductCard key={product.id} product={product} compact />)}
@@ -95,8 +97,8 @@ export default function HomeScreen() {
             <SymbolView name={{ ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }} tintColor={palette.forest} size={21} />
           </View>
           <View style={styles.emptyCopy}>
-            <Text style={styles.emptyTitle}>Katalogu po plotësohet</Text>
-            <Text style={styles.emptyText}>Produktet dhe çmimet do të shfaqen këtu pasi të shtohen dhe miratohen.</Text>
+            <Text style={styles.emptyTitle}>{t('Katalogu po plotësohet', 'Catalog is being prepared')}</Text>
+            <Text style={styles.emptyText}>{t('Produktet dhe çmimet do të shfaqen këtu pasi të shtohen dhe miratohen.', 'Products and prices will appear here once added and approved.')}</Text>
           </View>
         </View>
       )}
@@ -107,8 +109,8 @@ export default function HomeScreen() {
             <SymbolView name={{ ios: 'plus', android: 'add', web: 'add' }} tintColor={palette.forest} size={19} />
           </View>
           <View style={styles.contributeCopy}>
-            <Text style={styles.contributeTitle}>Ndihmo me një çmim</Text>
-            <Text style={styles.contributeText}>Raporto çmimin që sheh në market.</Text>
+            <Text style={styles.contributeTitle}>{t('Ndihmo me një çmim', 'Contribute a price')}</Text>
+            <Text style={styles.contributeText}>{t('Raporto çmimin që sheh në market.', 'Report a price you see in a store.')}</Text>
           </View>
           <View style={styles.contributeArrow}>
             <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.forest} size={15} />
@@ -118,7 +120,7 @@ export default function HomeScreen() {
 
       <View style={styles.trustNote}>
         <SymbolView name={{ ios: 'checkmark.shield.fill', android: 'verified_user', web: 'verified_user' }} tintColor={palette.leaf} size={16} />
-        <Text style={styles.disclaimer}>Çmimet bëhen publike pasi të verifikohen.</Text>
+        <Text style={styles.disclaimer}>{t('Çmimet bëhen publike pasi të verifikohen.', 'Prices are made public after verification.')}</Text>
       </View>
     </ScrollView>
   );

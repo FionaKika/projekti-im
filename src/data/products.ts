@@ -4,13 +4,13 @@ export type StorePrice = {
   price: number;
   distanceKm?: number;
   updated: string;
-  latitude?: number;
-  longitude?: number;
+  validUntil?: string;
+  sourceUrl?: string;
 };
 
 export type Product = {
   id: string;
-  barcode: string;
+  barcode: string | null;
   name: string;
   brand: string;
   category: string;

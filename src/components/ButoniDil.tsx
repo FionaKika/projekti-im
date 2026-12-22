@@ -1,16 +1,18 @@
 import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text } from "react-native";
 import { dil } from "@/lib/sesioni";
+import { useLanguage } from "@/context/language";
 
 export function ButoniDil() {
   const [duke, setDuke] = useState(false);
+  const { t } = useLanguage();
 
   async function dalja() {
     setDuke(true);
     try {
       await dil();
     } catch (e) {
-      Alert.alert("Dalja nuk u krye", (e as Error).message);
+      Alert.alert(t("Dalja nuk u krye", "Could not sign out"), (e as Error).message);
     } finally {
       setDuke(false);
     }
@@ -18,7 +20,7 @@ export function ButoniDil() {
 
   return (
     <Pressable onPress={() => void dalja()} disabled={duke} accessibilityRole="button" hitSlop={8} style={styles.butoni}>
-      <Text style={styles.teksti}>{duke ? "…" : "Dil"}</Text>
+      <Text style={styles.teksti}>{duke ? "…" : t("Dil", "Sign out")}</Text>
     </Pressable>
   );
 }

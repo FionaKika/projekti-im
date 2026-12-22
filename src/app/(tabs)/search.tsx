@@ -6,63 +6,77 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, 
 import { ProductCard } from '../../components/product-card';
 import { useProducts } from '../../context/products';
 import { palette, spacing } from '../../design/tokens';
+import { useLanguage } from '../../context/language';
 
 export default function SearchScreen() {
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState('Të gjitha');
+  const { t, categoryName } = useLanguage();
   const { products: catalog, loading, error } = useProducts();
-  const categories = useMemo(() => ['Të gjitha', ...new Set(catalog.map((product) => product.category))], [catalog]);
+  const categories = useMemo(() => {
+    const order = ['Ushqime', 'Ëmbëlsira', 'Pije', 'Bulmet', 'Pastrimi', 'Kujdes personal'];
+    const available = [...new Set(catalog.map((product) => product.category))];
+    available.sort((a, b) => {
+      const aIndex = order.indexOf(a);
+      const bIndex = order.indexOf(b);
+      if (aIndex === -1 && bIndex === -1) return a.localeCompare(b, 'sq');
+      if (aIndex === -1) return 1;
+      if (bIndex === -1) return -1;
+      return aIndex - bIndex;
+    });
+    return ['Të gjitha', ...available];
+  }, [catalog]);
   const products = useMemo(() => catalog.filter((product) => {
-    const searchText = `${product.name} ${product.brand} ${product.category} ${product.barcode}`.toLocaleLowerCase();
+    const searchText = `${product.name} ${product.brand} ${product.category} ${categoryName(product.category)} ${product.barcode ?? ''}`.toLocaleLowerCase();
     return searchText.includes(query.trim().toLocaleLowerCase()) && (category === 'Të gjitha' || category === product.category);
   }), [catalog, query, category]);
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>KATALOGU</Text>
-      <Text style={styles.title}>Kërko produkte</Text>
-      <Text style={styles.subtitle}>Krahaso produktet dhe çmimet e miratuara në Mitrovicë.</Text>
+      <Text style={styles.kicker}>{t('KATALOGU', 'CATALOG')}</Text>
+      <Text style={styles.title}>{t('Kërko produkte', 'Search products')}</Text>
+      <Text style={styles.subtitle}>{t('Krahaso produktet dhe çmimet e miratuara në Mitrovicë.', 'Compare products and approved prices in Mitrovica.')}</Text>
 
       <View style={styles.search}>
         <SymbolView name={{ ios: 'magnifyingglass', android: 'search', web: 'search' }} tintColor={palette.muted} size={18} />
         <TextInput
           value={query}
           onChangeText={setQuery}
-          placeholder="Emri, marka ose barkodi"
+          placeholder={t('Emri, marka ose barkodi', 'Name, brand or barcode')}
           placeholderTextColor={palette.muted}
           style={styles.input}
           returnKeyType="search"
-          accessibilityLabel="Kërko emër, markë ose barkod"
+          accessibilityLabel={t('Kërko emër, markë ose barkod', 'Search by name, brand or barcode')}
         />
-        {query.length > 0 && <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityRole="button" accessibilityLabel="Pastro kërkimin"><SymbolView name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} tintColor={palette.muted} size={18} /></Pressable>}
+        {query.length > 0 && <Pressable onPress={() => setQuery('')} hitSlop={8} accessibilityRole="button" accessibilityLabel={t('Pastro kërkimin', 'Clear search')}><SymbolView name={{ ios: 'xmark.circle.fill', android: 'cancel', web: 'cancel' }} tintColor={palette.muted} size={18} /></Pressable>}
         <Link href="/(tabs)/scan" asChild>
-          <Pressable style={styles.scanButton} accessibilityRole="button" accessibilityLabel="Skano barkodin">
+          <Pressable style={styles.scanButton} accessibilityRole="button" accessibilityLabel={t('Skano barkodin', 'Scan barcode')}>
             <SymbolView name={{ ios: 'barcode.viewfinder', android: 'qr_code_scanner', web: 'qr_code_scanner' }} tintColor={palette.forest} size={21} />
           </Pressable>
         </Link>
       </View>
 
       {categories.length > 1 && <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        {categories.map((item) => <Pressable key={item} onPress={() => setCategory(item)} style={[styles.chip, category === item && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: category === item }}><Text style={[styles.chipText, category === item && styles.chipTextActive]}>{item}</Text></Pressable>)}
+        {categories.map((item) => <Pressable key={item} onPress={() => setCategory(item)} style={[styles.chip, category === item && styles.chipActive]} accessibilityRole="button" accessibilityState={{ selected: category === item }}><Text style={[styles.chipText, category === item && styles.chipTextActive]}>{item === 'Të gjitha' ? t('Të gjitha', 'All') : categoryName(item)}</Text></Pressable>)}
       </ScrollView>}
 
       <View style={styles.resultsHeader}>
-        <Text style={styles.resultsTitle}>{query ? 'Rezultatet' : 'Produktet në katalog'}</Text>
-        <Text style={styles.count}>{products.length} produkte</Text>
+        <Text style={styles.resultsTitle}>{query ? t('Rezultatet', 'Results') : t('Produktet në katalog', 'Products in catalog')}</Text>
+        <Text style={styles.count}>{t(`${products.length} produkte`, `${products.length} products`)}</Text>
       </View>
 
       {loading ? <ActivityIndicator style={styles.loading} color={palette.forest} /> : error ? (
-        <View style={styles.empty}><Text style={styles.emptyTitle}>Katalogu nuk u ngarkua</Text><Text style={styles.emptyText}>{error}</Text></View>
+        <View style={styles.empty}><Text style={styles.emptyTitle}>{t('Katalogu nuk u ngarkua', 'Could not load the catalog')}</Text><Text style={styles.emptyText}>{error}</Text></View>
       ) : products.length ? (
         <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View>
       ) : (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}><SymbolView name={{ ios: 'basket', android: 'shopping_basket', web: 'shopping_basket' }} tintColor={palette.forest} size={23} /></View>
-          <Text style={styles.emptyTitle}>{catalog.length ? 'Nuk u gjet produkt' : 'Katalogu po plotësohet'}</Text>
-          <Text style={styles.emptyText}>{catalog.length ? 'Provo një emër, markë ose barkod tjetër.' : 'Produktet lokale do të shfaqen këtu pasi të shtohen.'}</Text>
+          <Text style={styles.emptyTitle}>{catalog.length ? t('Nuk u gjet produkt', 'No product found') : t('Katalogu po plotësohet', 'Catalog is being prepared')}</Text>
+          <Text style={styles.emptyText}>{catalog.length ? t('Provo një emër, markë ose barkod tjetër.', 'Try another name, brand or barcode.') : t('Produktet lokale do të shfaqen këtu pasi të shtohen.', 'Local products will appear here once they are added.')}</Text>
         </View>
       )}
-      <Text style={styles.disclaimer}>Çmimet publike shfaqen vetëm pasi të miratohen.</Text>
+      <Text style={styles.disclaimer}>{t('Çmimet publike shfaqen vetëm pasi të miratohen.', 'Public prices appear only after approval.')}</Text>
     </ScrollView>
   );
 }

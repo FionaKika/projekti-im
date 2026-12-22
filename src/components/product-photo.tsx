@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { palette } from '../design/tokens';
+import { useLanguage } from '../context/language';
 
 type ProductPhotoProps = {
   imageUrl: string | null;
@@ -11,12 +12,13 @@ type ProductPhotoProps = {
 };
 
 export function ProductPhoto({ imageUrl, label, variant = 'card' }: ProductPhotoProps) {
+  const { t } = useLanguage();
   const [imageFailed, setImageFailed] = useState(false);
   const canShowImage = Boolean(imageUrl) && !imageFailed;
 
   return (
     <View
-      accessibilityLabel={canShowImage ? label : `Fotoja e ${label} nuk është shtuar ende.`}
+      accessibilityLabel={canShowImage ? label : t(`${label} nuk është shtuar ende.`, `${label} has not been added yet.`)}
       accessibilityRole="image"
       style={[styles.frame, styles[variant]]}
     >

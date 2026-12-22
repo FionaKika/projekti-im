@@ -1,6 +1,6 @@
 # Pricely
 
-Pricely është aplikacion në shqip për të krahasuar çmimet e produkteve të përditshme në dyqanet e Mitrovicës. Shfaqen vetëm raportimet e miratuara; aplikacioni nuk përfshin çmime apo oferta shembull.
+Pricely është aplikacion në shqip për të krahasuar çmimet e produkteve të përditshme në dyqanet e Mitrovicës. Shfaqen vetëm çmimet nga burime të verifikueshme dhe raportimet e miratuara; ofertat hiqen kur u kalon afati.
 
 ## Zhvillimi
 
@@ -14,9 +14,12 @@ Skanimi përdor Expo Camera, ndërsa GPS kërkohet vetëm kur kontribuesi raport
 ## Lidhja me Supabase
 
 1. Kopjo `.env.example` në `.env` dhe vendos URL-në e projektit dhe çelësin **publishable**.
-2. Ekzekuto `supabase/setup.sql` në Supabase SQL Editor. Skripti krijon skemën, pa produkte ose çmime demonstrimi.
-3. Shto produkte të mbledhura realisht në tabelën `products`; raportimet nisin me statusin `pending` dhe shfaqen publikisht vetëm pas miratimit.
-4. Rinis Expo me `npx expo start --clear`.
+2. Ekzekuto `supabase/setup.sql` në Supabase SQL Editor për të krijuar skemën.
+3. Ekzekuto `supabase/migrations/20261222_verified_mitrovica_offers.sql` për katalogun dhe ofertat e verifikuara, me burim dhe datë skadimi.
+4. Raportimet e përdoruesve nisin me statusin `pending` dhe shfaqen publikisht vetëm pas miratimit.
+5. Rinis Expo me `npx expo start --clear`.
+
+`ANALIZA_KURSIMIT.md` përmbledh llogaritjen për një shportë ilustruese me 30 produkte dhe burimet e çmimeve. Rruga `/privacy` përmban politikën dygjuhëshe; për listimin publik në Play Store duhet publikuar aplikacioni web dhe përdorur URL-ja e faqes së politikës.
 
 Mos vendos kurrë çelës sekret ose `service_role` në aplikacion. Mbaje `.env` jashtë Git-it.
 

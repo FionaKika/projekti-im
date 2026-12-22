@@ -6,35 +6,37 @@ import { ProductCard } from '../../components/product-card';
 import { useProducts } from '../../context/products';
 import { useSavedProducts } from '../../context/saved-products';
 import { palette, spacing } from '../../design/tokens';
+import { useLanguage } from '../../context/language';
 
 export default function SavedScreen() {
   const { savedIds } = useSavedProducts();
   const { products: catalog, loading, error } = useProducts();
+  const { t } = useLanguage();
   const products = catalog.filter((product) => savedIds.includes(product.id));
 
   return (
     <ScrollView style={styles.page} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-      <Text style={styles.kicker}>LISTA IME</Text>
+      <Text style={styles.kicker}>{t('LISTA IME', 'MY LIST')}</Text>
       <View style={styles.headingRow}>
         <View>
-          <Text style={styles.title}>Të ruajtura</Text>
-          <Text style={styles.subtitle}>Produktet që dëshiron t’i kontrollosh përsëri.</Text>
+          <Text style={styles.title}>{t('Të ruajtura', 'Saved')}</Text>
+          <Text style={styles.subtitle}>{t('Produktet që dëshiron t’i kontrollosh përsëri.', 'Products you want to check again.')}</Text>
         </View>
         <View style={styles.countBadge}><Text style={styles.count}>{savedIds.length}</Text></View>
       </View>
 
       {loading ? <ActivityIndicator style={styles.loading} color={palette.forest} /> : error ? (
-        <View style={styles.empty}><Text style={styles.emptyTitle}>Lista nuk u ngarkua</Text><Text style={styles.emptyText}>{error}</Text></View>
+        <View style={styles.empty}><Text style={styles.emptyTitle}>{t('Lista nuk u ngarkua', 'Could not load the list')}</Text><Text style={styles.emptyText}>{error}</Text></View>
       ) : products.length ? (
         <View style={styles.grid}>{products.map((product) => <ProductCard key={product.id} product={product} />)}</View>
       ) : (
         <View style={styles.empty}>
           <View style={styles.emptyIcon}><SymbolView name={{ ios: 'heart', android: 'favorite_border', web: 'favorite_border' }} tintColor={palette.forest} size={25} /></View>
-          <Text style={styles.emptyTitle}>Nuk ke ruajtur produkte</Text>
-          <Text style={styles.emptyText}>Ruaj produktet që dëshiron t’i krahasosh më vonë.</Text>
+          <Text style={styles.emptyTitle}>{t('Nuk ke ruajtur produkte', 'No saved products yet')}</Text>
+          <Text style={styles.emptyText}>{t('Ruaj produktet që dëshiron t’i krahasosh më vonë.', 'Save products you want to compare later.')}</Text>
           <Link href="/(tabs)/search" asChild>
             <Pressable style={styles.button} accessibilityRole="button">
-              <Text style={styles.buttonText}>Shfleto katalogun</Text>
+              <Text style={styles.buttonText}>{t('Shfleto katalogun', 'Browse the catalog')}</Text>
               <SymbolView name={{ ios: 'arrow.right', android: 'arrow_forward', web: 'arrow_forward' }} tintColor={palette.white} size={15} />
             </Pressable>
           </Link>

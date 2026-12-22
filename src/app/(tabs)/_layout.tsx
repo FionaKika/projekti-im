@@ -3,6 +3,7 @@ import { SymbolView } from 'expo-symbols';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { palette } from '../../design/tokens';
+import { useLanguage } from '../../context/language';
 
 const icons = {
   index: { ios: 'house.fill', android: 'home', web: 'home' },
@@ -14,6 +15,7 @@ const icons = {
 
 export default function TabLayout() {
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
   const tabBarLift = 8;
 
   return (
@@ -36,11 +38,11 @@ export default function TabLayout() {
       },
       tabBarLabelStyle: { fontSize: 9, fontWeight: '700' },
     }}>
-      <Tabs.Screen name="index" options={{ title: 'Kryefaqja', tabBarIcon: ({ color }) => <SymbolView name={icons.index} tintColor={color} size={21} /> }} />
-      <Tabs.Screen name="search" options={{ title: 'Kërko', tabBarIcon: ({ color }) => <SymbolView name={icons.search} tintColor={color} size={21} /> }} />
-      <Tabs.Screen name="scan" options={{ title: 'Skano', tabBarIcon: () => <View style={styles.scanIcon}><SymbolView name={icons.scan} tintColor={palette.white} size={22} /></View> }} />
-      <Tabs.Screen name="saved" options={{ title: 'Të ruajtura', tabBarIcon: ({ color }) => <SymbolView name={icons.saved} tintColor={color} size={20} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profili', tabBarIcon: ({ color }) => <SymbolView name={icons.profile} tintColor={color} size={21} /> }} />
+      <Tabs.Screen name="index" options={{ title: t('Kryefaqja', 'Home'), tabBarIcon: ({ color }) => <SymbolView name={icons.index} tintColor={color} size={21} /> }} />
+      <Tabs.Screen name="search" options={{ title: t('Kërko', 'Search'), tabBarIcon: ({ color }) => <SymbolView name={icons.search} tintColor={color} size={21} /> }} />
+      <Tabs.Screen name="scan" options={{ title: t('Skano', 'Scan'), tabBarIcon: () => <View style={styles.scanIcon}><SymbolView name={icons.scan} tintColor={palette.white} size={22} /></View> }} />
+      <Tabs.Screen name="saved" options={{ title: t('Të ruajtura', 'Saved'), tabBarIcon: ({ color }) => <SymbolView name={icons.saved} tintColor={color} size={20} /> }} />
+      <Tabs.Screen name="profile" options={{ title: t('Profili', 'Profile'), tabBarIcon: ({ color }) => <SymbolView name={icons.profile} tintColor={color} size={21} /> }} />
     </Tabs>
   );
 }

@@ -19,10 +19,12 @@ import { useProducts } from '../../context/products';
 import { ProductPhoto } from '../../components/product-photo';
 import { palette, spacing } from '../../design/tokens';
 import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { useLanguage } from '../../context/language';
 
 export default function ReportPriceScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { products, loading, error } = useProducts();
+  const { t } = useLanguage();
   const product = products.find((item) => item.id === id);
 
   const cameraRef = useRef<CameraView>(null);
@@ -49,9 +51,7 @@ export default function ReportPriceScreen() {
         await Location.requestForegroundPermissionsAsync();
 
       if (!permission.granted) {
-        throw new Error(
-          'Lejo vendndodhjen për të shtuar dyqanin pranë teje.'
-        );
+        throw new Error(t('Lejo vendndodhjen për të shtuar dyqanin pranë teje.', 'Allow location access to add the nearby store.'));
       }
 
       const location = await Location.getCurrentPositionAsync({
@@ -66,7 +66,7 @@ export default function ReportPriceScreen() {
       setMessage(
         error instanceof Error
           ? error.message
-          : 'Nuk u mor vendndodhja.'
+          : t('Nuk u mor vendndodhja.', 'Could not get your location.')
       );
       setMessageIsError(true);
     } finally {
@@ -79,7 +79,7 @@ export default function ReportPriceScreen() {
       const result = await requestCameraPermission();
 
       if (!result.granted) {
-        setMessage('Lejo kamerën për të fotografuar dëshminë.');
+        setMessage(t('Lejo kamerën për të fotografuar dëshminë.', 'Allow camera access to photograph the evidence.'));
         setMessageIsError(true);
         return;
       }
@@ -105,26 +105,26 @@ export default function ReportPriceScreen() {
     const numericPrice = Number(price.replace(',', '.'));
 
     if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
-      setMessage('Shkruaj një çmim të vlefshëm.');
+      setMessage(t('Shkruaj një çmim të vlefshëm.', 'Enter a valid price.'));
       setMessageIsError(true);
       return;
     }
 
     if (!store.trim()) {
-      setMessage('Shkruaj emrin e dyqanit.');
+      setMessage(t('Shkruaj emrin e dyqanit.', 'Enter the store name.'));
       setMessageIsError(true);
       return;
     }
 
     if (!coordinates) {
-      setMessage('Shto vendndodhjen e dyqanit për të vazhduar.');
+      setMessage(t('Shto vendndodhjen e dyqanit për të vazhduar.', 'Add the store location to continue.'));
       setMessageIsError(true);
       return;
     }
 
     if (!isSupabaseConfigured || !supabase) {
       setMessage(
-        'Raportimi online nuk është lidhur ende. Kontrollo konfigurimin e Supabase.'
+        t('Raportimi online nuk është lidhur ende. Kontrollo konfigurimin e Supabase.', 'Online reporting is not connected yet. Check the Supabase configuration.')
       );
       setMessageIsError(true);
       return;
@@ -143,7 +143,7 @@ export default function ReportPriceScreen() {
       if (authError) throw authError;
 
       if (!user) {
-        throw new Error('Nuk je e kyçur në Supabase.');
+        throw new Error(t('Nuk je e kyçur në Supabase.', 'You are not signed in to Supabase.'));
       }
 
       let evidencePath: string | null = null;
@@ -188,14 +188,14 @@ export default function ReportPriceScreen() {
       }
 
       setMessage(
-        'Raportimi u dërgua për verifikim. Faleminderit që ndihmon komunitetin!'
+        t('Raportimi u dërgua për verifikim. Faleminderit që ndihmon komunitetin!', 'Your report was sent for review. Thanks for helping the community!')
       );
       setMessageIsError(false);
     } catch (error) {
       setMessage(
         error instanceof Error
           ? `Raportimi dështoi: ${error.message}`
-          : 'Raportimi dështoi. Provo përsëri.'
+          : t('Raportimi dështoi. Provo përsëri.', 'The report failed. Please try again.')
       );
       setMessageIsError(true);
     } finally {
@@ -208,8 +208,8 @@ export default function ReportPriceScreen() {
       <View style={styles.notFound}>
         <Text style={styles.title}>
           {loading
-            ? 'Po ngarkohen produktet…'
-            : error ?? 'Produkti nuk u gjet.'}
+            ? t('Po ngarkohen produktet…', 'Loading products…')
+            : t(error ?? 'Produkti nuk u gjet.', 'Product not found.')}
         </Text>
       </View>
     );
@@ -222,17 +222,17 @@ export default function ReportPriceScreen() {
       keyboardShouldPersistTaps="handled"
     >
       <Pressable onPress={() => router.back()}>
-        <Text style={styles.back}>‹  Kthehu te krahasimi</Text>
+        <Text style={styles.back}>‹  {t('Kthehu te krahasimi', 'Back to comparison')}</Text>
       </Pressable>
 
-      <Text style={styles.kicker}>KONTRIBUO</Text>
-      <Text style={styles.title}>Raporto një çmim</Text>
+      <Text style={styles.kicker}>{t('KONTRIBUO', 'CONTRIBUTE')}</Text>
+      <Text style={styles.title}>{t('Raporto një çmim', 'Report a price')}</Text>
       <Text style={styles.subtitle}>
-        Shto çmimin që pe në dyqan. Raportimet publikohen pasi të verifikohen.
+        {t('Shto çmimin që pe në dyqan. Raportimet publikohen pasi të verifikohen.', 'Add the price you saw in the store. Reports are published after verification.')}
       </Text>
 
       <View style={styles.product}>
-        <ProductPhoto imageUrl={product.imageUrl} label={`Fotoja e ${product.name}`} variant="small" />
+        <ProductPhoto imageUrl={product.imageUrl} label={t(`Fotoja e ${product.name}`, `Photo of ${product.name}`)} variant="small" />
         <View>
           <Text style={styles.productName}>{product.name}</Text>
           <Text style={styles.productBrand}>
@@ -241,7 +241,7 @@ export default function ReportPriceScreen() {
         </View>
       </View>
 
-      <Text style={styles.label}>ÇMIMI NË DYQAN</Text>
+      <Text style={styles.label}>{t('ÇMIMI NË DYQAN', 'STORE PRICE')}</Text>
       <View style={styles.inputWrap}>
         <Text style={styles.currency}>€</Text>
         <TextInput
@@ -254,16 +254,16 @@ export default function ReportPriceScreen() {
         />
       </View>
 
-      <Text style={styles.label}>EMRI I DYQANIT</Text>
+      <Text style={styles.label}>{t('EMRI I DYQANIT', 'STORE NAME')}</Text>
       <TextInput
         value={store}
         onChangeText={setStore}
-        placeholder="p.sh. Viva Fresh"
+        placeholder={t('p.sh. Viva Fresh', 'e.g. Viva Fresh')}
         placeholderTextColor="#A0AAA2"
         style={styles.textInput}
       />
 
-      <Text style={styles.label}>FOTOGRAFIA E ETIKETËS (OPSIONALE)</Text>
+      <Text style={styles.label}>{t('FOTOGRAFIA E ETIKETËS (OPSIONALE)', 'SHELF LABEL PHOTO (OPTIONAL)')}</Text>
 
       {photoUri ? (
         <View style={styles.photoPreview}>
@@ -276,7 +276,7 @@ export default function ReportPriceScreen() {
             onPress={() => setPhotoUri(null)}
             style={styles.removePhoto}
           >
-            <Text style={styles.removeText}>Hiqe foton</Text>
+            <Text style={styles.removeText}>{t('Hiqe foton', 'Remove photo')}</Text>
           </Pressable>
         </View>
       ) : showCamera ? (
@@ -300,14 +300,14 @@ export default function ReportPriceScreen() {
           style={styles.photoButton}
         >
           <View style={styles.photoIconCircle}><SymbolView name={{ ios: 'camera', android: 'photo_camera', web: 'photo_camera' }} tintColor={palette.forest} size={20} /></View>
-          <Text style={styles.photoTitle}>Shto fotografi</Text>
+          <Text style={styles.photoTitle}>{t('Shto fotografi', 'Add a photo')}</Text>
           <Text style={styles.photoHint}>
-            Mund ta shtosh për të ndihmuar verifikimin.
+            {t('Mund ta shtosh për të ndihmuar verifikimin.', 'You can add one to help with verification.')}
           </Text>
         </Pressable>
       )}
 
-      <Text style={styles.label}>VENDNDODHJA E DYQANIT</Text>
+      <Text style={styles.label}>{t('VENDNDODHJA E DYQANIT', 'STORE LOCATION')}</Text>
 
       <Pressable
         onPress={() => void addLocation()}
@@ -324,13 +324,13 @@ export default function ReportPriceScreen() {
         <View style={styles.locationCopy}>
           <Text style={styles.locationTitle}>
             {coordinates
-              ? 'Vendndodhja u shtua'
-              : 'Shto vendndodhjen'}
+              ? t('Vendndodhja u shtua', 'Location added')
+              : t('Shto vendndodhjen', 'Add location')}
           </Text>
           <Text style={styles.locationHint}>
             {coordinates
               ? `${coordinates.latitude.toFixed(4)}, ${coordinates.longitude.toFixed(4)}`
-              : 'GPS aktivizohet vetëm kur e kërkon ti.'}
+              : t('GPS aktivizohet vetëm kur e kërkon ti.', 'GPS is used only when you request it.')}
           </Text>
         </View>
 
@@ -361,13 +361,13 @@ export default function ReportPriceScreen() {
           <ActivityIndicator color={palette.white} />
         ) : (
           <Text style={styles.submitText}>
-            Dërgo për verifikim
+            {t('Dërgo për verifikim', 'Submit for review')}
           </Text>
         )}
       </Pressable>
 
       <Text style={styles.privacy}>
-        Raportimi yt shfaqet publikisht vetëm pasi të miratohet.
+        {t('Raportimi yt shfaqet publikisht vetëm pasi të miratohet.', 'Your report is shown publicly only after it is approved.')}
       </Text>
     </ScrollView>
   );
