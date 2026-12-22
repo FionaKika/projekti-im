@@ -103,7 +103,7 @@ export default function Hyrja() {
       </View>
       <View style={styles.brandMark}><Text style={styles.brand}>pricely<Text style={styles.brandDot}>.</Text></Text></View>
       <Text style={styles.kicker}>{t('MIRË SE ERDHE', 'WELCOME')}</Text>
-      <Text style={styles.title}>{t('Krahaso më me siguri.', 'Compare with confidence.')}</Text>
+      <Text style={styles.title}>{t('Gjej çmimin më të mirë.', 'Find the best price.')}</Text>
       <Text style={styles.subtitle}>{t('Hyr në llogarinë tënde ose krijo një të re për të vazhduar.', 'Sign in or create an account to continue.')}</Text>
 
       <View style={styles.form}>

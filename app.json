@@ -15,11 +15,10 @@
     "android": {
       "package": "com.fionakika.pricely",
       "versionCode": 1,
+      "icon": "./assets/images/pricely-icon.png",
       "adaptiveIcon": {
-        "backgroundColor": "#F3F7F4",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#5F35D2",
+        "foregroundImage": "./assets/images/pricely-android-foreground.png"
       },
       "predictiveBackGestureEnabled": false
     },
