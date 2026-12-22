@@ -13,13 +13,15 @@ const loginColors = {
   white: '#FFFFFF',
   danger: '#B84F5B',
   success: '#287852',
+  onDark: '#F8F5FF',
+  onDarkMuted: '#C9C2D7',
 };
 
 const styles = StyleSheet.create({
   page: {
     flex: 1,
-    backgroundColor: '#F5F1FC',
-    backgroundImage: 'linear-gradient(145deg, #E8D9FC 0%, #F7F3FC 48%, #E0E9FC 100%)',
+    backgroundColor: '#15111F',
+    backgroundImage: 'linear-gradient(145deg, #171221 0%, #281A3A 48%, #141B2B 100%)',
   },
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 25, paddingVertical: 34 },
   languageRow: { alignSelf: 'flex-end', flexDirection: 'row', alignItems: 'center', gap: 3, padding: 3, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.88)', borderWidth: 1, borderColor: '#E6DDF2', marginBottom: 13 },
@@ -34,9 +36,9 @@ const styles = StyleSheet.create({
   brandMark: { alignSelf: 'flex-start', paddingHorizontal: 15, paddingVertical: 10, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.9)', borderWidth: 1, borderColor: '#E7E0F0', marginBottom: 32 },
   brand: { color: loginColors.ink, fontSize: 22, fontWeight: '900', letterSpacing: -0.8 },
   brandDot: { color: loginColors.purple },
-  kicker: { color: loginColors.purple, fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
-  title: { fontSize: 30, lineHeight: 36, fontWeight: '900', letterSpacing: -0.7, color: loginColors.ink, marginTop: 7 },
-  subtitle: { fontSize: 13, lineHeight: 20, color: loginColors.muted, marginTop: 6, marginBottom: 23 },
+  kicker: { color: '#C8AEFF', fontSize: 10, letterSpacing: 1.4, fontWeight: '800' },
+  title: { fontSize: 30, lineHeight: 36, fontWeight: '900', letterSpacing: -0.7, color: loginColors.onDark, marginTop: 7 },
+  subtitle: { fontSize: 13, lineHeight: 20, color: loginColors.onDarkMuted, marginTop: 6, marginBottom: 23 },
   form: { backgroundColor: loginColors.white, borderColor: loginColors.line, borderWidth: 1, borderRadius: 24, padding: 19, shadowColor: '#4B3476', shadowOpacity: 0.09, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 4 },
   label: { color: loginColors.ink, fontSize: 10, letterSpacing: 0.6, fontWeight: '700', marginBottom: 7 },
   input: { minHeight: 51, paddingHorizontal: 14, fontSize: 13, borderRadius: 15, borderWidth: 1, borderColor: '#E9E3F0', backgroundColor: '#FBFAFD', color: loginColors.ink },
@@ -50,7 +52,7 @@ const styles = StyleSheet.create({
   disabled: { opacity: 0.65 },
   privacy: { flexDirection: 'row', alignItems: 'flex-start', gap: 9, paddingHorizontal: 4, marginTop: 18 },
   privacyMark: { color: loginColors.purple, fontSize: 13, fontWeight: '900' },
-  privacyText: { flex: 1, color: loginColors.muted, fontSize: 10, lineHeight: 16 },
+  privacyText: { flex: 1, color: loginColors.onDarkMuted, fontSize: 10, lineHeight: 16 },
 });
 
 export default function Hyrja() {
