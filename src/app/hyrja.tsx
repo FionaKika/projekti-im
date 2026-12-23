@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ActivityIndicator, Image, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
 import * as Linking from 'expo-linking';
 
-import { dergoRikthimFjalekalimi, hyr, krijoLlogari } from '../lib/sesioni';
+import { dergoRikthimFjalekalimi, hyr, krijoLlogari, useSesioni } from '../lib/sesioni';
 import { useLanguage } from '../context/language';
 
 const loginColors = {
@@ -61,10 +62,17 @@ const styles = StyleSheet.create({
 
 export default function Hyrja() {
   const { language, setLanguage, t } = useLanguage();
+  const { perdoruesi } = useSesioni();
+  const perdoruesiId = perdoruesi?.id;
   const [email, setEmail] = useState('');
   const [fjalekalimi, setFjalekalimi] = useState('');
   const [mesazhi, setMesazhi] = useState<{ tekst: string; gabim: boolean } | null>(null);
-  const [duke, setDuke] = useState(false);
+  const [veprimiAktiv, setVeprimiAktiv] = useState<'hyr' | 'krijo' | 'rikthim' | null>(null);
+  const duke = veprimiAktiv !== null;
+
+  useEffect(() => {
+    if (perdoruesiId) router.replace('/(tabs)');
+  }, [perdoruesiId]);
 
   function gabimiNeShqipAnglisht(e: unknown) {
     const gabimi = e instanceof Error ? e.message.toLowerCase() : '';
@@ -85,7 +93,7 @@ export default function Hyrja() {
       return;
     }
 
-    setDuke(true);
+    setVeprimiAktiv(cili);
     setMesazhi(null);
     try {
       if (cili === 'hyr') {
@@ -96,7 +104,7 @@ export default function Hyrja() {
     } catch (e) {
       setMesazhi({ tekst: gabimiNeShqipAnglisht(e), gabim: true });
     } finally {
-      setDuke(false);
+      setVeprimiAktiv(null);
     }
   }
 
@@ -105,7 +113,7 @@ export default function Hyrja() {
       setMesazhi({ tekst: t('Shkruaj email-in dhe pastaj shtyp “Ke harruar fjalëkalimin?”.', 'Enter your email first, then tap “Forgot password?”.'), gabim: true });
       return;
     }
-    setDuke(true);
+    setVeprimiAktiv('rikthim');
     setMesazhi(null);
     try {
       await dergoRikthimFjalekalimi(email, Linking.createURL('/reset-password'));
@@ -113,7 +121,7 @@ export default function Hyrja() {
     } catch (e) {
       setMesazhi({ tekst: gabimiNeShqipAnglisht(e), gabim: true });
     } finally {
-      setDuke(false);
+      setVeprimiAktiv(null);
     }
   }
 
@@ -167,16 +175,16 @@ export default function Hyrja() {
         />
 
         <Pressable style={styles.resetLink} onPress={() => void kerkoRikthimFjalekalimi()} disabled={duke} accessibilityRole="button">
-          <Text style={styles.resetLinkText}>{t('Ke harruar fjalëkalimin?', 'Forgot password?')}</Text>
+          {veprimiAktiv === 'rikthim' ? <ActivityIndicator color="#C8AEFF" size="small" /> : <Text style={styles.resetLinkText}>{t('Ke harruar fjalëkalimin?', 'Forgot password?')}</Text>}
         </Pressable>
 
         {mesazhi ? <Text accessibilityRole="alert" style={mesazhi.gabim ? styles.error : styles.success}>{mesazhi.tekst}</Text> : null}
 
         <Pressable style={[styles.primaryButton, duke && styles.disabled]} onPress={() => void vepro('hyr')} disabled={duke} accessibilityRole="button">
-          {duke ? <ActivityIndicator color={loginColors.white} /> : <Text style={styles.primaryText}>{t('Hyr në llogari', 'Sign in')}</Text>}
+          {veprimiAktiv === 'hyr' ? <ActivityIndicator color={loginColors.white} /> : <Text style={styles.primaryText}>{t('Hyr në llogari', 'Sign in')}</Text>}
         </Pressable>
         <Pressable style={[styles.secondaryButton, duke && styles.disabled]} onPress={() => void vepro('krijo')} disabled={duke} accessibilityRole="button">
-          <Text style={styles.secondaryText}>{t('Krijo llogari të re', 'Create an account')}</Text>
+          {veprimiAktiv === 'krijo' ? <ActivityIndicator color={loginColors.purple} /> : <Text style={styles.secondaryText}>{t('Krijo llogari të re', 'Create an account')}</Text>}
         </Pressable>
       </View>
 
