@@ -5,7 +5,7 @@ import { ThemeProvider, useTheme } from "@/context/theme";
 import { SesioniProvider, useSesioni } from "@/lib/sesioni";
 import { SplashScreen, Stack } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { StyleSheet } from "react-native";
 import { StatusBar } from "expo-status-bar";
 
@@ -28,13 +28,13 @@ export default function RootLayout() {
 }
 
 function Harta() {
-  const { perdoruesi, dukeLexuar } = useSesioni();
+  const { perdoruesi } = useSesioni();
   const { palette, theme } = useTheme();
   const styles = useMemo(() => StyleSheet.create({ root: { flex: 1, backgroundColor: palette.canvas } }), [palette]);
 
-  if (!dukeLexuar) void SplashScreen.hideAsync();
-
-  if (dukeLexuar) return null;
+  useEffect(() => {
+    void SplashScreen.hideAsync();
+  }, []);
 
   return (
     <>
