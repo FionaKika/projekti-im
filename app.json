@@ -14,7 +14,7 @@
     },
     "android": {
       "package": "com.fionakika.pricely",
-      "versionCode": 2,
+      "versionCode": 3,
       "icon": "./assets/images/pricely-icon.png",
       "adaptiveIcon": {
         "backgroundColor": "#5F35D2",
