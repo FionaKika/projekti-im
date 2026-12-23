@@ -27,6 +27,8 @@ Mos vendos kurrë çelës sekret ose `service_role` në aplikacion. Mbaje `.env`
 
 Profili `preview` krijon APK për instalim direkt në telefon:
 
+APK-ja më e fundit për provë, versioni 3: [Shkarko Pricely për Android](https://expo.dev/artifacts/eas/MRRi6VSlmhWDPJz7Jx7eN5pOF2UEAq2HxUND4V2MdpM.apk). [Detajet e build-it në Expo](https://expo.dev/accounts/fionakika/projects/pricely/builds/a326d3e0-9b81-4055-8098-f2c201488b78).
+
 ```bash
 npx eas-cli@latest build --platform android --profile preview
 ```
